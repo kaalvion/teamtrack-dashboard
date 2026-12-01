@@ -3,7 +3,6 @@ import {
   User, 
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
   getRedirectResult,
   signOut as firebaseSignOut,
   onAuthStateChanged
@@ -194,14 +193,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error('Access not granted. Contact admin.');
       }
 
-      // If popup was blocked or closed by user with popup-blocked error, attempt redirect fallback
-      if (
-        err?.code === 'auth/popup-blocked' ||
-        err?.code === 'auth/cancelled-popup-request'
-      ) {
-        console.log("Popup blocked/cancelled. Falling back to redirect...");
-        await signInWithRedirect(auth, provider);
-        return;
+      if (err?.code === 'auth/popup-blocked') {
+        throw new Error(
+          'Sign-in popup was blocked by your browser. Please allow popups for this site (or open in Chrome/Safari) and try again.'
+        );
+      }
+
+      if (err?.code === 'auth/cancelled-popup-request') {
+        throw new Error('Sign-in was cancelled. Please tap "Sign in with Google" again.');
       }
 
       throw err;
