@@ -13,11 +13,12 @@ interface TaskFiltersProps {
   filters: FilterState;
   onChange: (filters: FilterState) => void;
   onReset: () => void;
+  isAdmin?: boolean;
 }
 
-export const TaskFilters: React.FC<TaskFiltersProps> = ({ filters, onChange, onReset }) => {
+export const TaskFilters: React.FC<TaskFiltersProps> = ({ filters, onChange, onReset, isAdmin = false }) => {
   const isFiltered =
-    filters.member !== 'all' ||
+    (isAdmin && filters.member !== 'all') ||
     filters.status !== 'all' ||
     filters.dateRange !== 'all' ||
     filters.searchQuery.trim() !== '';
@@ -26,7 +27,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({ filters, onChange, onR
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
         {/* Search bar */}
-        <div className="relative sm:col-span-2 lg:col-span-4">
+        <div className={`relative sm:col-span-2 ${isAdmin ? 'lg:col-span-4' : 'lg:col-span-6'}`}>
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
             <Search className="h-4 w-4" />
           </div>
@@ -39,24 +40,26 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({ filters, onChange, onR
           />
         </div>
 
-        {/* Member filter */}
-        <div className="lg:col-span-3">
-          <select
-            value={filters.member}
-            onChange={(e) => onChange({ ...filters, member: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white"
-          >
-            <option value="all">All Members (4)</option>
-            {TEAM_MEMBERS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* Member filter (Only shown to Admin) */}
+        {isAdmin && (
+          <div className="lg:col-span-3">
+            <select
+              value={filters.member}
+              onChange={(e) => onChange({ ...filters, member: e.target.value })}
+              className="w-full rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white"
+            >
+              <option value="all">All Members (4)</option>
+              {TEAM_MEMBERS.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Status filter */}
-        <div className="lg:col-span-2">
+        <div className={isAdmin ? 'lg:col-span-2' : 'lg:col-span-3'}>
           <select
             value={filters.status}
             onChange={(e) => onChange({ ...filters, status: e.target.value })}
@@ -70,7 +73,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({ filters, onChange, onR
         </div>
 
         {/* Date range filter */}
-        <div className="lg:col-span-2">
+        <div className={isAdmin ? 'lg:col-span-2' : 'lg:col-span-3'}>
           <select
             value={filters.dateRange}
             onChange={(e) =>

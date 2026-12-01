@@ -10,9 +10,10 @@ import {
   Loader2,
 } from 'lucide-react';
 import { TaskItem, TaskPriority, TaskStatus, updateTaskDetails, softDeleteTask, updateTaskStatus } from '../firebase/tasks';
-import { TEAM_MEMBERS, getMemberColors, getInitials } from '../utils/teamConstants';
+import { TEAM_MEMBERS, getMemberColors, getInitials, getEmailByMemberName } from '../utils/teamConstants';
 import { formatDateTime, formatDate } from '../utils/dateUtils';
 import { useToast } from './ToastContext';
+import { useAuth } from '../firebase/AuthContext';
 
 interface TaskDetailsModalProps {
   task: TaskItem | null;
@@ -21,9 +22,16 @@ interface TaskDetailsModalProps {
 }
 
 export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen, onClose }) => {
+  const { currentUser, userProfile } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const isAdmin = userProfile?.role === 'admin';
+  const currentUserEmail = (currentUser?.email || '').toLowerCase().trim();
+  const taskAssigneeEmail = (task?.assignedToEmail || '').toLowerCase().trim();
+  const isOwner = taskAssigneeEmail === currentUserEmail;
+  const canEditOrDelete = isAdmin || isOwner;
 
   // Form State for Edit mode
   const [title, setTitle] = useState('');
@@ -70,16 +78,21 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
 
     try {
       setLoading(true);
-      await updateTaskDetails(task.id, {
-        title: title.trim(),
-        description: description.trim(),
-        assignedTo,
-        priority,
-        status,
-        dueDate: dueDate || null,
-        extendedDate: extendedDate || null,
-        notes: notes.trim(),
-      });
+      const newAssignedToEmail = isAdmin ? getEmailByMemberName(assignedTo) : undefined;
+      await updateTaskDetails(
+        task.id, 
+        {
+          title: title.trim(),
+          description: description.trim(),
+          assignedTo: isAdmin ? assignedTo : task.assignedTo,
+          priority,
+          status,
+          dueDate: dueDate || null,
+          extendedDate: extendedDate || null,
+          notes: notes.trim(),
+        },
+        newAssignedToEmail
+      );
       showToast('Task updated successfully!', 'success');
       setIsEditing(false);
     } catch (err: any) {
@@ -156,7 +169,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
           </div>
 
           <div className="flex items-center gap-1.5">
-            {!isEditing && (
+            {!isEditing && canEditOrDelete && (
               <button
                 onClick={() => setIsEditing(true)}
                 className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 transition cursor-pointer"
@@ -397,40 +410,46 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
 
             {/* Actions Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-              <button
-                type="button"
-                onClick={() => setShowDeleteConfirm(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete Task</span>
-              </button>
-
-              <div className="flex items-center gap-2">
+              {canEditOrDelete ? (
                 <button
                   type="button"
-                  onClick={handleToggleStatus}
-                  disabled={loading}
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer ${
-                    task.status === 'completed'
-                      ? 'bg-amber-600 hover:bg-amber-500'
-                      : 'bg-emerald-600 hover:bg-emerald-500'
-                  }`}
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                 >
-                  {loading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : task.status === 'completed' ? (
-                    <>
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      <span>Reopen Task</span>
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>Mark as Done</span>
-                    </>
-                  )}
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Delete Task</span>
                 </button>
+              ) : (
+                <div />
+              )}
+
+              <div className="flex items-center gap-2">
+                {canEditOrDelete && (
+                  <button
+                    type="button"
+                    onClick={handleToggleStatus}
+                    disabled={loading}
+                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer ${
+                      task.status === 'completed'
+                        ? 'bg-amber-600 hover:bg-amber-500'
+                        : 'bg-emerald-600 hover:bg-emerald-500'
+                    }`}
+                  >
+                    {loading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : task.status === 'completed' ? (
+                      <>
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Reopen Task</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Mark as Done</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { getMemberColors, getInitials } from '../utils/teamConstants';
 import { formatDateTime, formatDate, isTaskOverdue } from '../utils/dateUtils';
 import { Calendar, CheckCircle2, RotateCcw, Trash2, Check, AlertTriangle, Play } from 'lucide-react';
 import { useToast } from './ToastContext';
+import { useAuth } from '../firebase/AuthContext';
 
 interface TaskCardProps {
   task: TaskItem;
@@ -11,9 +12,16 @@ interface TaskCardProps {
 }
 
 export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
+  const { currentUser, userProfile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { showToast } = useToast();
+
+  const isAdmin = userProfile?.role === 'admin';
+  const currentUserEmail = (currentUser?.email || '').toLowerCase().trim();
+  const taskAssigneeEmail = (task?.assignedToEmail || '').toLowerCase().trim();
+  const isOwner = taskAssigneeEmail === currentUserEmail;
+  const canEditOrDelete = isAdmin || isOwner;
 
   const memberColors = getMemberColors(task.assignedTo);
   const initials = getInitials(task.assignedTo);
@@ -145,16 +153,18 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
           </div>
 
           {/* Quick delete button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowDeleteConfirm(true);
-            }}
-            title="Delete task"
-            className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+          {canEditOrDelete && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDeleteConfirm(true);
+              }}
+              title="Delete task"
+              className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {/* Task Title */}
@@ -229,7 +239,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
 
           {/* Action buttons: Start (In-Progress) and Mark Done / Reopen */}
           <div className="flex items-center gap-1.5">
-            {task.status === 'pending' && (
+            {canEditOrDelete && task.status === 'pending' && (
               <button
                 type="button"
                 onClick={handleStartWork}
@@ -242,28 +252,30 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={handleToggleStatus}
-              disabled={loading}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer shadow-2xs ${
-                isCompleted
-                  ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-500'
-              }`}
-            >
-              {isCompleted ? (
-                <>
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Reopen</span>
-                </>
-              ) : (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Mark Done</span>
-                </>
-              )}
-            </button>
+            {canEditOrDelete && (
+              <button
+                type="button"
+                onClick={handleToggleStatus}
+                disabled={loading}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer shadow-2xs ${
+                  isCompleted
+                    ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-500'
+                }`}
+              >
+                {isCompleted ? (
+                  <>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>Reopen</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Mark Done</span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
 

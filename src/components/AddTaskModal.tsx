@@ -8,12 +8,20 @@ interface AddTaskModalProps {
   isOpen: boolean;
   onClose: () => void;
   assignedBy: string;
+  creatorEmail: string;
+  isAdmin: boolean;
 }
 
-export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, assignedBy }) => {
+export const AddTaskModal: React.FC<AddTaskModalProps> = ({ 
+  isOpen, 
+  onClose, 
+  assignedBy,
+  creatorEmail,
+  isAdmin 
+}) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [assignedTo, setAssignedTo] = useState<string>(TEAM_MEMBERS[0]);
+  const [assignedTo, setAssignedTo] = useState<string>(assignedBy || TEAM_MEMBERS[0]);
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [dueDate, setDueDate] = useState<string>('');
   const [notes, setNotes] = useState('');
@@ -50,7 +58,9 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, ass
         trimmedTitle,
         trimmedDesc,
         assignedTo,
+        creatorEmail,
         assignedBy || 'Team Member',
+        isAdmin,
         priority,
         notes.trim(),
         dueDate || null,
@@ -66,7 +76,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, ass
       setNotes('');
       setDueDate('');
       setPriority('medium');
-      setAssignedTo(TEAM_MEMBERS[0]);
+      setAssignedTo(assignedBy || TEAM_MEMBERS[0]);
       onClose();
     } catch (err: any) {
       console.error('Error creating task in Firestore:', err);
@@ -74,7 +84,6 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, ass
         err?.message || 'Failed to save task to Cloud Firestore. Please check your network connection and Firestore rules.';
       setError(errorMessage);
       showToast(errorMessage, 'error');
-      // Notice: Modal remains OPEN so entered information is never lost
     } finally {
       setIsSubmitting(false);
     }
@@ -91,7 +100,9 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, ass
             </div>
             <div>
               <h3 className="text-base font-semibold text-slate-900">Create New Daily Task</h3>
-              <p className="text-xs text-slate-500">Default status: Pending (Created by {assignedBy})</p>
+              <p className="text-xs text-slate-500">
+                Default status: Pending {isAdmin ? `(Admin Mode)` : `(Self-Assignment)`}
+              </p>
             </div>
           </div>
           <button
@@ -148,18 +159,24 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, ass
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
                 Assign To
               </label>
-              <select
-                disabled={isSubmitting}
-                value={assignedTo}
-                onChange={(e) => setAssignedTo(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white disabled:bg-slate-50 disabled:text-slate-500"
-              >
-                {TEAM_MEMBERS.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+              {isAdmin ? (
+                <select
+                  disabled={isSubmitting}
+                  value={assignedTo}
+                  onChange={(e) => setAssignedTo(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white disabled:bg-slate-50 disabled:text-slate-500"
+                >
+                  {TEAM_MEMBERS.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                  {assignedBy} (You)
+                </div>
+              )}
             </div>
 
             <div>
@@ -181,7 +198,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, ass
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-              Complete Till (Target Due Date)
+              Target Deadline (Due Date)
             </label>
             <input
               type="date"
@@ -194,37 +211,37 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, ass
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-              Notes (Optional)
+              Additional Notes
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={2}
               disabled={isSubmitting}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g., Target completion by 4:00 PM today"
+              placeholder="Any dependencies, external links, or notes..."
               className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-50 disabled:text-slate-500"
             />
           </div>
 
-          {/* Footer buttons */}
-          <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+          {/* Submit Actions */}
+          <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
             <button
               type="button"
-              onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition cursor-pointer"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-70 transition cursor-pointer"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Saving to Cloud...</span>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Creating...</span>
                 </>
               ) : (
                 <span>Create Task</span>

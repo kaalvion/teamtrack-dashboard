@@ -5,6 +5,7 @@ import { formatDateTime, isDateInRange, toDateObject } from '../utils/dateUtils'
 import { generateTasksPDF, PDFTaskItem } from '../utils/pdfExport';
 import { useToast } from '../components/ToastContext';
 import { TableRowSkeleton } from '../components/Skeletons';
+import { useAuth } from '../firebase/AuthContext';
 import {
   Download,
   Search,
@@ -21,12 +22,16 @@ import {
 } from 'lucide-react';
 
 export const HistoryPage: React.FC = () => {
+  const { currentUser, userProfile } = useAuth();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [syncMeta, setSyncMeta] = useState<TaskSyncMetadata | null>(null);
   const [firestoreError, setFirestoreError] = useState<string | null>(null);
   const { showToast } = useToast();
+
+  const isAdmin = userProfile?.role === 'admin';
+  const currentUserEmail = (currentUser?.email || '').toLowerCase().trim();
 
   // Filters state
   const [memberFilter, setMemberFilter] = useState('all');
@@ -35,10 +40,13 @@ export const HistoryPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showDeleted, setShowDeleted] = useState(true);
 
-  // Subscribe in real-time to all tasks (persisted in Firestore, sorted newest first)
+  // Subscribe in real-time to tasks from Firestore
   useEffect(() => {
+    if (!currentUserEmail) return;
+
     setLoading(true);
     const unsubscribe = subscribeToAllTasks(
+      { userEmail: currentUserEmail, isAdmin },
       (items, meta) => {
         const sorted = [...items].sort((a, b) => {
           const aTime = toDateObject(a.createdAt)?.getTime() || 0;
@@ -58,7 +66,7 @@ export const HistoryPage: React.FC = () => {
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [currentUserEmail, isAdmin]);
 
   // Filter tasks based on active controls
   const filteredTasks = useMemo(() => {
@@ -68,8 +76,8 @@ export const HistoryPage: React.FC = () => {
         return false;
       }
 
-      // Member filter
-      if (memberFilter !== 'all' && task.assignedTo !== memberFilter) {
+      // Member filter (Admin only)
+      if (isAdmin && memberFilter !== 'all' && task.assignedTo !== memberFilter) {
         return false;
       }
 
@@ -115,7 +123,11 @@ export const HistoryPage: React.FC = () => {
 
       // Build readable filter criteria string for the PDF header
       const criteriaParts: string[] = [];
-      criteriaParts.push(memberFilter === 'all' ? 'All Members' : `Member: ${memberFilter}`);
+      if (isAdmin) {
+        criteriaParts.push(memberFilter === 'all' ? 'All Members' : `Member: ${memberFilter}`);
+      } else {
+        criteriaParts.push(`Member: ${userProfile?.name || currentUser?.displayName || 'My Tasks'}`);
+      }
       criteriaParts.push(statusFilter === 'all' ? 'All Statuses' : `Status: ${statusFilter}`);
       criteriaParts.push(
         dateRange === 'all'
@@ -248,7 +260,7 @@ export const HistoryPage: React.FC = () => {
       <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
           {/* Keyword search */}
-          <div className="relative sm:col-span-2 lg:col-span-4">
+          <div className={`relative sm:col-span-2 ${isAdmin ? 'lg:col-span-4' : 'lg:col-span-6'}`}>
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
               <Search className="h-4 w-4" />
             </div>
@@ -261,24 +273,26 @@ export const HistoryPage: React.FC = () => {
             />
           </div>
 
-          {/* Member filter */}
-          <div className="lg:col-span-3">
-            <select
-              value={memberFilter}
-              onChange={(e) => setMemberFilter(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white"
-            >
-              <option value="all">All Members (4)</option>
-              {TEAM_MEMBERS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Member filter (Admin only) */}
+          {isAdmin && (
+            <div className="lg:col-span-3">
+              <select
+                value={memberFilter}
+                onChange={(e) => setMemberFilter(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white"
+              >
+                <option value="all">All Members (4)</option>
+                {TEAM_MEMBERS.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Status filter */}
-          <div className="lg:col-span-2">
+          <div className={isAdmin ? 'lg:col-span-2' : 'lg:col-span-3'}>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -293,7 +307,7 @@ export const HistoryPage: React.FC = () => {
           </div>
 
           {/* Date range filter */}
-          <div className="lg:col-span-2">
+          <div className={isAdmin ? 'lg:col-span-2' : 'lg:col-span-3'}>
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as any)}

@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, History, LogOut, CheckSquare } from 'lucide-react';
+import { LayoutDashboard, History, LogOut, CheckSquare, Database, FileText, CalendarCheck2, CalendarOff, CalendarDays, BarChart3 } from 'lucide-react';
 import { useAuth } from '../firebase/AuthContext';
+import { NotificationBell } from './NotificationBell';
 
 export const Navbar: React.FC = () => {
   const { userProfile, currentUser, logout } = useAuth();
@@ -59,6 +60,62 @@ export const Navbar: React.FC = () => {
           </NavLink>
 
           <NavLink
+            to="/daily"
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`
+            }
+          >
+            <FileText className="h-4 w-4" />
+            <span className="hidden sm:inline">Daily Update</span>
+          </NavLink>
+
+          <NavLink
+            to="/attendance"
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`
+            }
+          >
+            <CalendarCheck2 className="h-4 w-4" />
+            <span className="hidden sm:inline">Attendance</span>
+          </NavLink>
+
+          <NavLink
+            to="/leaves"
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`
+            }
+          >
+            <CalendarOff className="h-4 w-4" />
+            <span className="hidden sm:inline">Leaves</span>
+          </NavLink>
+
+          <NavLink
+            to="/calendar"
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`
+            }
+          >
+            <CalendarDays className="h-4 w-4" />
+            <span className="hidden sm:inline">Calendar</span>
+          </NavLink>
+
+          <NavLink
             to="/history"
             className={({ isActive }) =>
               `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
@@ -72,17 +129,68 @@ export const Navbar: React.FC = () => {
             <span className="hidden sm:inline">History</span>
           </NavLink>
 
-          {/* User profile with initials avatar & logout */}
-          <div className="ml-2 flex items-center gap-3 border-l border-slate-200 pl-3 sm:ml-4 sm:pl-4">
-            <div className="flex items-center gap-2.5">
-              <div 
-                title={displayName} 
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 font-semibold text-xs ring-2 ring-indigo-200"
+          {/* Admin-only Analytics & Migration links */}
+          {userProfile?.role === 'admin' && (
+            <>
+              <NavLink
+                to="/analytics"
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-700'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`
+                }
+                title="Admin Analytics"
               >
-                {initials}
-              </div>
+                <BarChart3 className="h-4 w-4" />
+                <span className="hidden sm:inline">Analytics</span>
+              </NavLink>
+              <NavLink
+                to="/admin/migrate"
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-amber-50 text-amber-700'
+                    : 'text-amber-700 hover:bg-amber-50'
+                }`
+              }
+              title="Admin Task Migration"
+            >
+                <Database className="h-4 w-4 text-amber-600" />
+                <span className="hidden sm:inline">Migrate Tasks</span>
+              </NavLink>
+            </>
+          )}
+
+          {/* Notifications + User profile with Google photo / initials avatar & logout */}
+          <div className="ml-2 flex items-center gap-3 border-l border-slate-200 pl-3 sm:ml-4 sm:pl-4">
+            <NotificationBell />
+            <div className="flex items-center gap-2.5">
+              {currentUser?.photoURL || userProfile?.photoURL ? (
+                <img
+                  src={currentUser?.photoURL || userProfile?.photoURL || ''}
+                  alt={displayName}
+                  referrerPolicy="no-referrer"
+                  className="h-9 w-9 rounded-full object-cover ring-2 ring-indigo-200"
+                />
+              ) : (
+                <div 
+                  title={displayName} 
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 font-semibold text-xs ring-2 ring-indigo-200"
+                >
+                  {initials}
+                </div>
+              )}
               <div className="hidden md:block text-left">
-                <p className="text-sm font-medium text-slate-800 leading-none">{displayName}</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm font-medium text-slate-800 leading-none">{displayName}</p>
+                  {userProfile?.role === 'admin' && (
+                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-500/20">
+                      Admin
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-slate-400 mt-0.5 leading-none">{currentUser?.email}</p>
               </div>
             </div>

@@ -1,15 +1,19 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../firebase/AuthContext';
 import { subscribeToTasks, TaskItem, TaskSyncMetadata } from '../firebase/tasks';
+import { subscribeToTodayUpdate } from '../firebase/attendance';
 import { StatsSummary } from '../components/StatsSummary';
 import { TaskFilters, FilterState } from '../components/TaskFilters';
 import { TaskCard } from '../components/TaskCard';
 import { AddTaskModal } from '../components/AddTaskModal';
 import { TaskDetailsModal } from '../components/TaskDetailsModal';
 import { TaskCardSkeleton } from '../components/Skeletons';
+import { AdminLockManagement } from '../components/AdminLockManagement';
 import { isDateInRange, toDateObject } from '../utils/dateUtils';
+import { getISTDateString } from '../utils/pureDateUtils';
 import { TEAM_MEMBERS, getMemberColors, getInitials } from '../utils/teamConstants';
-import { Plus, CheckSquare, Sparkles, Cloud, CloudOff, AlertTriangle, Loader2, ChevronDown, ChevronRight, Inbox, CheckCircle2, Clock } from 'lucide-react';
+import { Plus, CheckSquare, Sparkles, Cloud, CloudOff, AlertTriangle, Loader2, ChevronDown, ChevronRight, Inbox, CheckCircle2, Clock, ArrowRight } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
   const { userProfile, currentUser } = useAuth();
@@ -46,10 +50,27 @@ export const DashboardPage: React.FC = () => {
     currentUser?.email?.split('@')[0] ||
     'Team Member';
 
+  const isAdmin = userProfile?.role === 'admin';
+  const currentUserEmail = (currentUser?.email || '').toLowerCase().trim();
+  const todayIST = getISTDateString();
+  const [hasSubmittedToday, setHasSubmittedToday] = useState<boolean | null>(null);
+
+  // Subscribe to caller's today daily update
+  useEffect(() => {
+    if (!currentUserEmail) return;
+    const unsub = subscribeToTodayUpdate(currentUserEmail, todayIST, (docData) => {
+      setHasSubmittedToday(Boolean(docData));
+    });
+    return () => unsub();
+  }, [currentUserEmail, todayIST]);
+
   // Real-time Firestore subscription (automatically excludes soft-deleted tasks)
   useEffect(() => {
+    if (!currentUserEmail) return;
+
     setLoading(true);
     const unsubscribe = subscribeToTasks(
+      { userEmail: currentUserEmail, isAdmin },
       (items, meta) => {
         // Robust sort using toDateObject: active first, then completed, ordered newest first
         const sorted = [...items].sort((a, b) => {
@@ -76,7 +97,7 @@ export const DashboardPage: React.FC = () => {
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [currentUserEmail, isAdmin]);
 
   // Summary counts across all active tasks
   const stats = useMemo(() => {
@@ -90,8 +111,8 @@ export const DashboardPage: React.FC = () => {
   // Filtered task items
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
-      // 1. Filter by member
-      if (filters.member !== 'all' && task.assignedTo !== filters.member) {
+      // 1. Filter by member (only applicable for Admin view)
+      if (isAdmin && filters.member !== 'all' && task.assignedTo !== filters.member) {
         return false;
       }
 
@@ -121,15 +142,16 @@ export const DashboardPage: React.FC = () => {
 
       return true;
     });
-  }, [tasks, filters]);
+  }, [tasks, filters, isAdmin]);
 
-  // Determine which member sections should be visible based on filter
+  // Determine which member sections should be visible based on filter (Admin view)
   const visibleMembers = useMemo(() => {
+    if (!isAdmin) return [];
     if (filters.member === 'all') {
       return [...TEAM_MEMBERS];
     }
     return TEAM_MEMBERS.filter((m) => m === filters.member);
-  }, [filters.member]);
+  }, [filters.member, isAdmin]);
 
   // Group filtered tasks by member name
   const tasksByMember = useMemo(() => {
@@ -237,6 +259,44 @@ export const DashboardPage: React.FC = () => {
         </div>
       )}
 
+      {/* Daily Attendance Banner */}
+      {hasSubmittedToday === false && (
+        <div className="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-2xs">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-semibold text-amber-950">Daily Update Pending</p>
+              <p className="text-xs text-amber-800">
+                You have not submitted today's update. Submit before midnight (IST) or you will be marked absent.
+              </p>
+            </div>
+          </div>
+          <NavLink
+            to="/daily"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-500 transition shadow-xs"
+          >
+            <span>Submit Update</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </NavLink>
+        </div>
+      )}
+
+      {hasSubmittedToday === true && (
+        <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-800 shadow-2xs">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span className="font-semibold">Today: Present</span>
+            <span className="text-emerald-700 hidden sm:inline">• Daily update submitted for {todayIST}.</span>
+          </div>
+          <NavLink
+            to="/daily"
+            className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+          >
+            View / Edit Update &rarr;
+          </NavLink>
+        </div>
+      )}
+
       {/* 2. Stats summary cards */}
       <StatsSummary
         total={stats.total}
@@ -250,42 +310,51 @@ export const DashboardPage: React.FC = () => {
         filters={filters}
         onChange={setFilters}
         onReset={handleResetFilters}
+        isAdmin={isAdmin}
       />
 
-      {/* 4. Member-Wise Task Sections */}
+      {/* 4. Task Display (Admin: Member-Wise Collapsible Sections; Member: Clean Single Grid) */}
       {loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <TaskCardSkeleton key={idx} />
           ))}
         </div>
-      ) : filteredTasks.length === 0 && filters.member !== 'all' ? (
+      ) : filteredTasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-14 px-4 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
             <CheckSquare className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-900">No tasks found for {filters.member}</h3>
+          <h3 className="mt-4 text-base font-semibold text-slate-900">
+            {tasks.length === 0 ? 'No tasks found' : 'No matching tasks'}
+          </h3>
           <p className="mt-1 text-sm text-slate-500 max-w-sm">
-            No tasks match your selected filter criteria. Try resetting filters.
+            {tasks.length === 0
+              ? 'No active tasks yet. Click "Add Task" to create one.'
+              : 'No tasks match your selected filter criteria. Try resetting filters.'}
           </p>
-          <button
-            onClick={handleResetFilters}
-            className="mt-4 text-xs font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer"
-          >
-            Clear all filters
-          </button>
+          {tasks.length > 0 && (
+            <button
+              onClick={handleResetFilters}
+              className="mt-4 text-xs font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer"
+            >
+              Clear all filters
+            </button>
+          )}
         </div>
-      ) : filteredTasks.length === 0 && tasks.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-14 px-4 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-            <CheckSquare className="h-6 w-6" />
-          </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-900">No tasks found</h3>
-          <p className="mt-1 text-sm text-slate-500 max-w-sm">
-            No active tasks yet. Click "Add Task" to assign work to your team.
-          </p>
+      ) : !isAdmin ? (
+        /* Member View: Clean single grid of their own tasks */
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredTasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              onClick={(clickedTask) => setSelectedTask(clickedTask)}
+            />
+          ))}
         </div>
       ) : (
+        /* Admin View: 4 Member-wise Collapsible Sections */
         <div className="space-y-6">
           {displayMemberKeys.map((member) => {
             const memberTasks = tasksByMember[member] || [];
@@ -415,11 +484,18 @@ export const DashboardPage: React.FC = () => {
         </div>
       )}
 
+      {/* 4.5 Admin Lock Management Section */}
+      {isAdmin && currentUserEmail && (
+        <AdminLockManagement adminEmail={currentUserEmail} />
+      )}
+
       {/* 5. Modals */}
       <AddTaskModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         assignedBy={memberName}
+        creatorEmail={currentUserEmail}
+        isAdmin={isAdmin}
       />
 
       <TaskDetailsModal

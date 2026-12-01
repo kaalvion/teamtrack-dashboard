@@ -1,62 +1,39 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../firebase/AuthContext';
-import { Eye, EyeOff, Lock, Mail, AlertCircle, Loader2, CheckSquare } from 'lucide-react';
+import { AlertCircle, Loader2, CheckSquare } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  const { signInWithGoogle } = useAuth();
   const navigate = useNavigate();
 
-  const validateEmail = (val: string): boolean => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGoogleSignIn = async () => {
     setError(null);
-
-    // Form validation
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      setError('Email address is required.');
-      return;
-    }
-
-    if (!validateEmail(trimmedEmail)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    if (!password) {
-      setError('Password is required.');
-      return;
-    }
+    setLoading(true);
 
     try {
-      setLoading(true);
-      await login(trimmedEmail, password);
+      await signInWithGoogle();
       navigate('/', { replace: true });
     } catch (err: any) {
-      console.error('Firebase Auth Error:', err);
+      console.error('Google Sign-In Error:', err);
       const code = err?.code || '';
-      if (
-        code === 'auth/invalid-credential' ||
-        code === 'auth/user-not-found' ||
-        code === 'auth/wrong-password'
-      ) {
-        setError('Invalid email or password. Please verify your credentials.');
-      } else if (code === 'auth/too-many-requests') {
-        setError('Too many failed attempts. Access temporarily disabled. Try again shortly.');
+      const message = err?.message || '';
+
+      if (message.includes('Access not granted') || message === 'NOT_ALLOWED') {
+        setError('Access not granted. Contact admin.');
+      } else if (code === 'auth/popup-closed-by-user') {
+        setError('Sign-in cancelled. The Google popup was closed before completing authentication.');
+      } else if (code === 'auth/popup-blocked') {
+        setError('Google popup was blocked by your browser. Redirecting to Google...');
       } else if (code === 'auth/network-request-failed') {
-        setError('Network error: Unable to reach Firebase. Please check your internet connection.');
+        setError('Network error: Unable to reach Google/Firebase servers. Please check your internet connection.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setError('This domain is not authorized in Firebase Console for OAuth. Please add it to Authorized Domains.');
       } else {
-        setError(err.message || 'Failed to authenticate. Please check your credentials.');
+        setError(message || 'Failed to sign in with Google. Please try again.');
       }
     } finally {
       setLoading(false);
@@ -81,93 +58,50 @@ export const LoginPage: React.FC = () => {
 
         {/* Error notification alert */}
         {error && (
-          <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 animate-in fade-in">
             <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
             <div className="flex-1 font-medium">{error}</div>
           </div>
         )}
 
-        {/* Login Form */}
-        <form className="mt-6 space-y-5" onSubmit={handleSubmit} noValidate>
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-              Email address
-            </label>
-            <div className="relative mt-1.5">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                <Mail className="h-5 w-5" />
-              </div>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (error) setError(null);
-                }}
-                disabled={loading}
-                placeholder="name@gmail.com"
-                className="block w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <div className="relative mt-1.5">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                <Lock className="h-5 w-5" />
-              </div>
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (error) setError(null);
-                }}
-                disabled={loading}
-                placeholder="••••••••"
-                className="block w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 focus:outline-none"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-70 transition cursor-pointer"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <span>Sign In to Portal</span>
-              )}
-            </button>
-          </div>
-        </form>
+        {/* Google-Only Sign-In Button */}
+        <div className="mt-6 space-y-4">
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-70 transition cursor-pointer"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+                <span>Connecting to Google...</span>
+              </>
+            ) : (
+              <>
+                <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                  />
+                </svg>
+                <span>Sign in with Google</span>
+              </>
+            )}
+          </button>
+        </div>
 
         <div className="pt-2 text-center text-xs text-slate-400 border-t border-slate-100">
           Internal access restricted to registered team members.

@@ -1,17 +1,18 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
-import { DashboardPage, HistoryPage, LoginPage } from './pages';
-import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards';
+import { DashboardPage, HistoryPage, LoginPage, MigrationPage, DailyUpdatePage, AttendancePage, LeavesPage, CalendarPage, AnalyticsPage } from './pages';
+import { ProtectedRoute, PublicOnlyRoute, AdminRoute } from './components/RouteGuards';
 import { useAuth } from './firebase/AuthContext';
 
 export const App: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, isLocked, userProfile } = useAuth();
+  const showNavbar = Boolean(currentUser) && !(isLocked && userProfile?.role !== 'admin');
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      {/* Navbar is only visible to authenticated users on portal pages */}
-      {currentUser && <Navbar />}
+      {/* Navbar is only visible to authenticated, unlocked users on portal pages */}
+      {showNavbar && <Navbar />}
 
       <main className="flex-1">
         <Routes>
@@ -40,6 +41,56 @@ export const App: React.FC = () => {
               <ProtectedRoute>
                 <HistoryPage />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/daily"
+            element={
+              <ProtectedRoute>
+                <DailyUpdatePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attendance"
+            element={
+              <ProtectedRoute>
+                <AttendancePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leaves"
+            element={
+              <ProtectedRoute>
+                <LeavesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/calendar"
+            element={
+              <ProtectedRoute>
+                <CalendarPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin-only Routes */}
+          <Route
+            path="/analytics"
+            element={
+              <AdminRoute>
+                <AnalyticsPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/migrate"
+            element={
+              <AdminRoute>
+                <MigrationPage />
+              </AdminRoute>
             }
           />
 
