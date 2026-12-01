@@ -304,16 +304,16 @@ export const CalendarPage: React.FC = () => {
       {/* Calendar Controls */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handlePrev}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
               aria-label="Previous"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <h3 className="text-base font-bold text-slate-900 min-w-44 text-center">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 min-w-32 sm:min-w-44 text-center">
               {viewMode === 'month'
                 ? monthTitle
                 : `Week of ${weekCells[0]?.label || weekAnchorDate}`}
@@ -494,8 +494,8 @@ export const CalendarPage: React.FC = () => {
 
       {/* Event Details Modal */}
       {selectedEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl space-y-4">
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
                 <span
@@ -590,8 +590,8 @@ export const CalendarPage: React.FC = () => {
 
       {/* Create / Edit Event Modal (Admin Only) */}
       {isFormOpen && isAdmin && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-semibold text-slate-900">
                 {editingEventId ? 'Edit Calendar Event' : 'Schedule New Event'}

@@ -259,7 +259,7 @@ export const LeavesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-500/20">
               <CalendarOff className="h-3.5 w-3.5" />
               Leave Management
@@ -394,7 +394,7 @@ export const LeavesPage: React.FC = () => {
             {isAdmin ? `All Leave Applications (${filteredLeaves.length})` : `Your Leave History (${filteredLeaves.length})`}
           </h3>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(['all', 'pending', 'approved', 'rejected', 'cancelled'] as const).map((st) => (
               <button
                 key={st}
