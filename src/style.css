@@ -1,9 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'Sora', system-ui, -apple-system, sans-serif;
+}
+
 @layer base {
   :root {
+    --tt-font-sans: 'Sora', system-ui, -apple-system, sans-serif;
     --tt-bg-main: #F7F5F8;
     --tt-bg-secondary: #FFFFFF;
     --tt-bg-card: #FFFFFF;
@@ -25,12 +31,56 @@
     --tt-border: rgba(255, 255, 255, 0.08);
   }
 
+  html,
   body {
     background-color: var(--tt-bg-main);
     color: var(--tt-text-primary);
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--tt-font-sans);
+    font-size: clamp(13px, 1vw, 14px);
+    font-weight: 400;
+    letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+
+  h1,
+  h2 {
+    font-size: clamp(1.5625rem, 2.2vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 1.5vw, 1.25rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+
+  h4 {
+    font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  nav a,
+  nav button {
+    font-size: clamp(0.875rem, 1vw, 0.9375rem);
+    letter-spacing: -0.01em;
+  }
+}
+
+.tt-metric {
+  font-size: clamp(1.6875rem, 2.4vw, 1.875rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .tt-card {

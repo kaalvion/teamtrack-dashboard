@@ -24,7 +24,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
             <CheckSquare className="h-4 w-4" />
           </div>
         </div>
-        <p className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tt-text-primary)]">{total}</p>
+        <p className="tt-metric mt-3 text-[var(--tt-text-primary)]">{total}</p>
         <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">All registered tasks</p>
       </div>
 
@@ -36,7 +36,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
             <Clock className="h-4 w-4" />
           </div>
         </div>
-        <p className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tt-text-primary)]">{pending}</p>
+        <p className="tt-metric mt-3 text-[var(--tt-text-primary)]">{pending}</p>
         <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">Awaiting start</p>
       </div>
 
@@ -48,7 +48,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
             <AlertCircle className="h-4 w-4" />
           </div>
         </div>
-        <p className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-blue-600 dark:text-blue-400">{inProgress}</p>
+        <p className="tt-metric mt-3 text-blue-600 dark:text-blue-400">{inProgress}</p>
         <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">Currently active</p>
       </div>
 
@@ -60,7 +60,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
             <CheckCircle2 className="h-4 w-4" />
           </div>
         </div>
-        <p className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">{completed}</p>
+        <p className="tt-metric mt-3 text-emerald-600 dark:text-emerald-400">{completed}</p>
         <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">Finished tasks</p>
       </div>
     </div>
