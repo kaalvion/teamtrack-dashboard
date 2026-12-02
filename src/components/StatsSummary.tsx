@@ -17,7 +17,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {/* Total Tasks */}
-      <div className="tt-card tt-card-glow p-5 transition hover:border-[var(--tt-accent-primary)]/40">
+      <div className="tt-card tt-card-glow tt-animate-in p-5 transition hover:border-[var(--tt-accent-primary)]/40">
         <div className="flex items-center justify-between">
           <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">Total Tasks</span>
           <div className="rounded-full border border-[var(--tt-border)] bg-[var(--tt-bg-main)] p-2 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">
@@ -29,7 +29,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
       </div>
 
       {/* Pending */}
-      <div className="tt-card p-5 transition hover:border-[var(--tt-accent-primary)]/40">
+      <div className="tt-card tt-animate-in p-5 transition hover:border-[var(--tt-accent-primary)]/40" style={{ animationDelay: '60ms' }}>
         <div className="flex items-center justify-between">
           <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">Pending</span>
           <div className="rounded-full border border-[var(--tt-border)] bg-[var(--tt-bg-main)] p-2 text-amber-500">
@@ -41,7 +41,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
       </div>
 
       {/* In-Progress */}
-      <div className="tt-card p-5 transition hover:border-[var(--tt-accent-primary)]/40">
+      <div className="tt-card tt-animate-in p-5 transition hover:border-[var(--tt-accent-primary)]/40" style={{ animationDelay: '120ms' }}>
         <div className="flex items-center justify-between">
           <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">In-Progress</span>
           <div className="rounded-full border border-[var(--tt-border)] bg-[var(--tt-bg-main)] p-2 text-blue-500">
@@ -53,7 +53,7 @@ export const StatsSummary: React.FC<StatsProps> = ({
       </div>
 
       {/* Completed */}
-      <div className="tt-card p-5 transition hover:border-[var(--tt-accent-primary)]/40">
+      <div className="tt-card tt-animate-in p-5 transition hover:border-[var(--tt-accent-primary)]/40" style={{ animationDelay: '180ms' }}>
         <div className="flex items-center justify-between">
           <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">Completed</span>
           <div className="rounded-full border border-[var(--tt-border)] bg-[var(--tt-bg-main)] p-2 text-emerald-500">
