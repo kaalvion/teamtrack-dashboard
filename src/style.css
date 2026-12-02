@@ -1,52 +1,92 @@
 @import "tailwindcss";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  --tt-bg-main: #F8F7FC;
-  --tt-bg-secondary: #FFFFFF;
-  --tt-bg-card: #FFFFFF;
-  --tt-accent-primary: #6941C6;
-  --tt-accent-secondary: #8B68E8;
-  --tt-text-primary: #211A35;
-  --tt-text-secondary: #716B80;
-  --tt-border: #E8E3F0;
+@layer base {
+  :root {
+    --tt-bg-main: #F7F5F8;
+    --tt-bg-secondary: #FFFFFF;
+    --tt-bg-card: #FFFFFF;
+    --tt-accent-primary: #8A648C;
+    --tt-accent-secondary: #B594B6;
+    --tt-text-primary: #18131B;
+    --tt-text-secondary: #6B6270;
+    --tt-border: #E6E0EA;
+  }
+
+  .dark {
+    --tt-bg-main: #0B090C;
+    --tt-bg-secondary: #110E13;
+    --tt-bg-card: #161219;
+    --tt-accent-primary: #B594B6;
+    --tt-accent-secondary: #D4B8D5;
+    --tt-text-primary: #F4EFF6;
+    --tt-text-secondary: #9C93A1;
+    --tt-border: rgba(255, 255, 255, 0.08);
+  }
+
+  body {
+    background-color: var(--tt-bg-main);
+    color: var(--tt-text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
 }
 
-.dark {
-  --tt-bg-main: #100D20;
-  --tt-bg-secondary: #1B1630;
-  --tt-bg-card: #211A35;
-  --tt-accent-primary: #7855E9;
-  --tt-accent-secondary: #A98BFF;
-  --tt-text-primary: #F5F2FF;
-  --tt-text-secondary: #AAA2BD;
-  --tt-border: #39304F;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background-color: var(--tt-bg-main);
-  color: var(--tt-text-primary);
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-/* Aura AI-inspired shared surface utilities */
 .tt-card {
   background-color: var(--tt-bg-card);
   border: 1px solid var(--tt-border);
-  border-radius: 1rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.06);
+}
+
+.dark .tt-card {
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.45);
+}
+
+.tt-card-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.tt-card-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 85% 90%, rgba(181, 148, 182, 0.18), transparent 60%);
 }
 
 .tt-surface {
   background-color: var(--tt-bg-secondary);
-  border-color: var(--tt-border);
+  border: 1px solid var(--tt-border);
 }
 
 .tt-input {
-  background-color: var(--tt-bg-secondary);
+  background-color: var(--tt-bg-main);
   border: 1px solid var(--tt-border);
   color: var(--tt-text-primary);
+  border-radius: 9999px;
+}
+
+.tt-input:focus {
+  outline: none;
+  border-color: var(--tt-accent-primary);
+  box-shadow: 0 0 0 2px rgba(181, 148, 182, 0.25);
+}
+
+.tt-pill {
+  border-radius: 9999px;
+  border: 1px solid var(--tt-border);
+  background-color: var(--tt-bg-card);
+  color: var(--tt-text-secondary);
+  transition: all 0.2s ease;
+}
+
+.tt-pill-active {
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--tt-accent-primary), #7D5B80);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 16px -2px rgba(181, 148, 182, 0.35);
 }
