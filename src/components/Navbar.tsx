@@ -1,329 +1,253 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../firebase/AuthContext';
+import { subscribeToCalendarEvents } from '../firebase/calendar';
+import { CalendarEventDocument } from '../firebase/firebase';
+import { getISTDateString } from '../utils/pureDateUtils';
 import {
-  LayoutDashboard,
-  History,
-  LogOut,
   CheckSquare,
-  Database,
+  LogOut,
+  History,
+  LayoutDashboard,
   FileText,
-  CalendarCheck2,
+  CalendarCheck,
   CalendarOff,
   CalendarDays,
   BarChart3,
-  Menu,
-  X,
+  Database,
   Sun,
   Moon,
+  ArrowLeft,
+  ArrowUpRight,
+  Video,
+  Clock,
 } from 'lucide-react';
-import { useAuth } from '../firebase/AuthContext';
-import { useTheme } from './ThemeContext';
 import { NotificationBell } from './NotificationBell';
+import { useTheme } from './ThemeContext';
 
 export const Navbar: React.FC = () => {
-  const { userProfile, currentUser, logout } = useAuth();
+  const { currentUser, userProfile, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [todayEvents, setTodayEvents] = useState<CalendarEventDocument[]>([]);
 
-  const handleLogout = async () => {
+  const isAdmin = userProfile?.role === 'admin';
+  const todayIST = getISTDateString();
+
+  useEffect(() => {
+    const unsub = subscribeToCalendarEvents((events) => {
+      const todays = events
+        .filter((e) => e.date === todayIST)
+        .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+      setTodayEvents(todays);
+    });
+    return () => unsub();
+  }, [todayIST]);
+
+  const handleSignOut = async () => {
     try {
-      setMobileMenuOpen(false);
       await logout();
-      navigate('/login');
+      navigate('/login', { replace: true });
     } catch (err) {
-      console.error('Logout failed:', err);
+      console.error('Failed to sign out:', err);
     }
   };
 
-  const displayName =
-    userProfile?.name ||
-    currentUser?.displayName ||
-    currentUser?.email?.split('@')[0] ||
-    'Team Member';
+  const navItems = [
+    { to: '/', label: 'Workspace', icon: LayoutDashboard, end: true },
+    { to: '/daily', label: 'Daily Update', icon: FileText },
+    { to: '/attendance', label: 'Attendance', icon: CalendarCheck },
+    { to: '/leaves', label: 'Leaves', icon: CalendarOff },
+    { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    { to: '/history', label: 'History', icon: History },
+    ...(isAdmin
+      ? [
+          { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+          { to: '/admin/migrate', label: 'Migrate', icon: Database },
+        ]
+      : []),
+  ];
 
-  const initials =
-    displayName
-      .split(' ')
-      .filter(Boolean)
-      .map((part) => part[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2) || 'TM';
+  const nowTime = new Date().toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Kolkata',
+  });
 
-  const isAdmin = userProfile?.role === 'admin';
-
-  const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
-      isActive
-        ? 'bg-[#6941C6]/12 text-[#6941C6] dark:bg-[#7855E9]/20 dark:text-[#A98BFF] ring-1 ring-[#6941C6]/20 dark:ring-[#7855E9]/30'
-        : 'text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-secondary)]/70 dark:hover:bg-white/5 hover:text-[var(--tt-text-primary)]'
-    }`;
-
-  const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-all ${
-      isActive
-        ? 'bg-[#6941C6]/12 text-[#6941C6] dark:bg-[#7855E9]/20 dark:text-[#A98BFF]'
-        : 'text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-secondary)]/70 dark:hover:bg-white/5 hover:text-[var(--tt-text-primary)]'
-    }`;
+  const displayName = userProfile?.name || currentUser?.displayName || 'Member';
+  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <>
-      {/* Desktop Left Sidebar (lg+) */}
-      <aside className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-64 lg:flex-col border-r border-[var(--tt-border)] bg-[var(--tt-bg-secondary)]">
-        {/* Brand */}
-        <div className="flex h-16 items-center gap-3 px-5 border-b border-[var(--tt-border)]">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7855E9] to-[#A98BFF] text-white shadow-sm">
+      {/* 1. Slim Left Icon Sidebar (Desktop lg+) */}
+      <aside className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:w-20 lg:flex-col lg:items-center lg:justify-between lg:border-r lg:border-[var(--tt-border)] lg:bg-[var(--tt-bg-secondary)] lg:py-5 lg:z-40">
+        {/* Top: Logo + Back */}
+        <div className="flex flex-col items-center gap-4">
+          <NavLink
+            to="/"
+            title="TeamTrack Workspace"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--tt-accent-primary)] text-[#0B0B0C] shadow-lg shadow-[#FFA13A]/25 transition hover:scale-105"
+          >
             <CheckSquare className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-base font-bold tracking-tight text-[var(--tt-text-primary)] leading-tight">
-              TeamTrack
-            </h1>
-            <p className="text-[11px] text-[var(--tt-text-secondary)] truncate">
-              Business Daily Portal
-            </p>
-          </div>
+          </NavLink>
+
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            title="Go Back"
+            aria-label="Go Back"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--tt-border)] bg-[var(--tt-bg-card)] text-[var(--tt-text-secondary)] hover:text-[var(--tt-text-primary)] hover:border-[var(--tt-accent-primary)]/50 transition cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <NavLink to="/" end className={sidebarLinkClass}>
-            <LayoutDashboard className="h-4 w-4 shrink-0" />
-            <span>Dashboard</span>
-          </NavLink>
-          <NavLink to="/daily" className={sidebarLinkClass}>
-            <FileText className="h-4 w-4 shrink-0" />
-            <span>Daily Update</span>
-          </NavLink>
-          <NavLink to="/attendance" className={sidebarLinkClass}>
-            <CalendarCheck2 className="h-4 w-4 shrink-0" />
-            <span>Attendance</span>
-          </NavLink>
-          <NavLink to="/leaves" className={sidebarLinkClass}>
-            <CalendarOff className="h-4 w-4 shrink-0" />
-            <span>Leaves</span>
-          </NavLink>
-          <NavLink to="/calendar" className={sidebarLinkClass}>
-            <CalendarDays className="h-4 w-4 shrink-0" />
-            <span>Calendar</span>
-          </NavLink>
-          <NavLink to="/history" className={sidebarLinkClass}>
-            <History className="h-4 w-4 shrink-0" />
-            <span>History</span>
-          </NavLink>
-
-          {isAdmin && (
-            <div className="pt-3 mt-3 border-t border-[var(--tt-border)] space-y-1">
-              <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--tt-text-secondary)]">
-                Admin
-              </p>
-              <NavLink to="/analytics" className={sidebarLinkClass}>
-                <BarChart3 className="h-4 w-4 shrink-0" />
-                <span>Analytics</span>
+        {/* Center: Icon-only Navigation */}
+        <nav aria-label="Primary Navigation" className="flex flex-col items-center gap-2.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                title={item.label}
+                aria-label={item.label}
+                className={({ isActive }) =>
+                  `flex h-11 w-11 items-center justify-center rounded-full transition-all ${
+                    isActive
+                      ? 'ring-2 ring-[#FFA13A] bg-[#FFA13A]/15 text-[#FFA13A] shadow-md shadow-[#FFA13A]/15'
+                      : 'text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-card)] hover:text-[var(--tt-text-primary)]'
+                  }`
+                }
+              >
+                <Icon className="h-5 w-5" />
               </NavLink>
-              <NavLink to="/admin/migrate" className={sidebarLinkClass}>
-                <Database className="h-4 w-4 shrink-0 text-amber-500" />
-                <span>Migrate Tasks</span>
-              </NavLink>
-            </div>
-          )}
+            );
+          })}
         </nav>
 
-        {/* Bottom Theme Switcher + Profile + Logout */}
-        <div className="border-t border-[var(--tt-border)] p-3 space-y-3">
+        {/* Bottom: Theme Toggle + Sign Out */}
+        <div className="flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex w-full items-center justify-between rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] px-3 py-2 text-xs font-medium text-[var(--tt-text-primary)] hover:opacity-90 transition cursor-pointer"
-            aria-label="Toggle theme"
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label="Toggle Theme"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--tt-border)] bg-[var(--tt-bg-card)] text-[var(--tt-text-secondary)] hover:text-[#FFA13A] transition cursor-pointer"
           >
-            <span className="flex items-center gap-2">
-              {theme === 'dark' ? (
-                <Moon className="h-3.5 w-3.5 text-[#A98BFF]" />
-              ) : (
-                <Sun className="h-3.5 w-3.5 text-amber-500" />
-              )}
-              <span>{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>
-            </span>
-            <span className="text-[10px] uppercase tracking-wider text-[var(--tt-text-secondary)]">
-              Switch
-            </span>
+            {theme === 'dark' ? <Sun className="h-4 w-4 text-[#FFA13A]" /> : <Moon className="h-4 w-4" />}
           </button>
-
-          <div className="flex items-center gap-2.5 px-1">
-            {currentUser?.photoURL || userProfile?.photoURL ? (
-              <img
-                src={currentUser?.photoURL || userProfile?.photoURL || ''}
-                alt={displayName}
-                referrerPolicy="no-referrer"
-                className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-[#7855E9]/40"
-              />
-            ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7855E9]/20 text-[#A98BFF] font-semibold text-xs ring-2 ring-[#7855E9]/40">
-                {initials}
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <p className="text-xs font-semibold text-[var(--tt-text-primary)] truncate">
-                  {displayName}
-                </p>
-                {isAdmin && (
-                  <span className="rounded bg-[#7855E9]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#A98BFF]">
-                    Admin
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-[var(--tt-text-secondary)] truncate">
-                {currentUser?.email}
-              </p>
-            </div>
-          </div>
 
           <button
             type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/20 transition cursor-pointer"
+            onClick={handleSignOut}
+            title="Sign Out"
+            aria-label="Sign Out"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-rose-500/20 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition cursor-pointer"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
+            <LogOut className="h-4 w-4" />
           </button>
         </div>
       </aside>
 
-      {/* Top Header Bar (Desktop Notification Bar + Mobile/Tablet Header) */}
-      <header className="sticky top-0 z-30 lg:pl-64 border-b border-[var(--tt-border)] bg-[var(--tt-bg-secondary)]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Mobile/Tablet Brand (< lg) */}
-          <div className="flex lg:hidden items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7855E9] to-[#A98BFF] text-white shadow-sm">
-              <CheckSquare className="h-5 w-5" />
-            </div>
-            <div className="truncate">
-              <h1 className="text-base font-bold text-[var(--tt-text-primary)] leading-tight">
-                TeamTrack
-              </h1>
-              <p className="text-[11px] text-[var(--tt-text-secondary)] truncate">
-                Business Daily Portal
-              </p>
-            </div>
-          </div>
+      {/* 2. Top Bar with White Pill "Your Schedule" Strip + Bell + Google Avatar */}
+      <header className="sticky top-0 z-30 lg:pl-20 bg-[var(--tt-bg-main)]/85 backdrop-blur-md border-b border-[var(--tt-border)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          {/* White Pill-Shaped "Your Schedule" Strip */}
+          <div className="flex flex-1 items-center justify-between gap-3 rounded-full bg-white text-[#0B0B0C] px-3 py-1.5 shadow-sm border border-black/5 min-w-0 max-w-3xl">
+            <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
+              <span className="shrink-0 rounded-full bg-[#0B0B0C] text-white px-3 py-1 text-xs font-semibold">
+                {todayIST}
+              </span>
+              <span className="hidden sm:inline text-xs font-semibold tracking-tight text-[#0B0B0C] shrink-0">
+                Your Schedule
+              </span>
 
-          {/* Desktop subtle spacer */}
-          <div className="hidden lg:block text-xs font-medium text-[var(--tt-text-secondary)]">
-            KAALVION Workspace
-          </div>
+              {/* Orange Timeline */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFA13A]/15 text-[#D96B27] px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
+                  <Clock className="h-3 w-3" />
+                  Now {nowTime}
+                </span>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-2">
-            {/* Theme toggle on Mobile/Tablet */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] text-[var(--tt-text-primary)] transition cursor-pointer"
-              aria-label="Toggle theme"
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                {todayEvents.length === 0 ? (
+                  <span className="text-xs text-[#6B6B6E] truncate">No events scheduled today</span>
+                ) : (
+                  todayEvents.slice(0, 3).map((ev) => (
+                    <span
+                      key={ev.id}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FFA13A] text-[#0B0B0C] px-2.5 py-0.5 text-[11px] font-semibold shrink-0"
+                    >
+                      {ev.category === 'meeting' && <Video className="h-3 w-3" />}
+                      <span className="truncate max-w-[110px]">{ev.title}</span>
+                      <span className="opacity-75">{ev.startTime}</span>
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <NavLink
+              to="/calendar"
+              title="Open Full Calendar"
+              aria-label="Open Full Calendar"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B0B0C] text-white hover:bg-[#FFA13A] hover:text-[#0B0B0C] transition"
             >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-amber-400" />
-              ) : (
-                <Moon className="h-4 w-4 text-[#6941C6]" />
-              )}
-            </button>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </NavLink>
+          </div>
 
+          {/* Right: Notification Bell + User Avatar */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <NotificationBell />
 
-            {/* Hamburger (< lg) */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] text-[var(--tt-text-primary)] transition cursor-pointer"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            {currentUser?.photoURL ? (
+              <img
+                src={currentUser.photoURL}
+                alt={displayName}
+                title={`${displayName} (${currentUser.email})`}
+                className="h-9 w-9 rounded-full object-cover ring-2 ring-[#FFA13A]/60"
+              />
+            ) : (
+              <div
+                title={displayName}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFA13A] text-[#0B0B0C] text-xs font-bold"
+              >
+                {initial}
+              </div>
+            )}
           </div>
         </div>
-
-        {/* Mobile/Tablet Slide-Down Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[var(--tt-border)] bg-[var(--tt-bg-secondary)] px-4 py-3 space-y-1 shadow-xl max-h-[calc(100vh-4rem)] overflow-y-auto">
-            <NavLink to="/" end className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-              <LayoutDashboard className="h-4 w-4" />
-              <span>Dashboard</span>
-            </NavLink>
-            <NavLink to="/daily" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-              <FileText className="h-4 w-4" />
-              <span>Daily Update</span>
-            </NavLink>
-            <NavLink to="/attendance" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-              <CalendarCheck2 className="h-4 w-4" />
-              <span>Attendance</span>
-            </NavLink>
-            <NavLink to="/leaves" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-              <CalendarOff className="h-4 w-4" />
-              <span>Leaves</span>
-            </NavLink>
-            <NavLink to="/calendar" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-              <CalendarDays className="h-4 w-4" />
-              <span>Calendar</span>
-            </NavLink>
-            <NavLink to="/history" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-              <History className="h-4 w-4" />
-              <span>History</span>
-            </NavLink>
-
-            {isAdmin && (
-              <>
-                <NavLink to="/analytics" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-                  <BarChart3 className="h-4 w-4" />
-                  <span>Analytics</span>
-                </NavLink>
-                <NavLink to="/admin/migrate" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
-                  <Database className="h-4 w-4 text-amber-500" />
-                  <span>Migrate Tasks</span>
-                </NavLink>
-              </>
-            )}
-
-            <div className="mt-3 border-t border-[var(--tt-border)] pt-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                {currentUser?.photoURL || userProfile?.photoURL ? (
-                  <img
-                    src={currentUser?.photoURL || userProfile?.photoURL || ''}
-                    alt={displayName}
-                    referrerPolicy="no-referrer"
-                    className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-[#7855E9]/40"
-                  />
-                ) : (
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7855E9]/20 text-[#A98BFF] font-semibold text-xs">
-                    {initials}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[var(--tt-text-primary)] truncate">
-                    {displayName}
-                  </p>
-                  <p className="text-xs text-[var(--tt-text-secondary)] truncate">
-                    {currentUser?.email}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/20 transition cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Logout</span>
-              </button>
-            </div>
-          </div>
-        )}
       </header>
+
+      {/* 3. Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center justify-around border-t border-[var(--tt-border)] bg-[var(--tt-bg-secondary)]/95 backdrop-blur-md py-2 px-2"
+      >
+        {navItems.slice(0, 5).map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              aria-label={item.label}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-0.5 rounded-full p-2 transition ${
+                  isActive
+                    ? 'text-[#FFA13A] ring-1 ring-[#FFA13A]/50 bg-[#FFA13A]/10'
+                    : 'text-[var(--tt-text-secondary)]'
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" />
+            </NavLink>
+          );
+        })}
+      </nav>
     </>
   );
 };

@@ -14,7 +14,7 @@ export const App: React.FC = () => {
       {/* Navbar + Sidebar only visible to authenticated, unlocked users */}
       {showNavbar && <Navbar />}
 
-      <main className={`flex-1 ${showNavbar ? 'lg:pl-64' : ''}`}>
+      <main className={`flex-1 ${showNavbar ? 'lg:pl-20 pb-20 lg:pb-6' : ''}`}>
         <Routes>
           {/* Public login route: If logged in, redirects automatically to Dashboard */}
           <Route

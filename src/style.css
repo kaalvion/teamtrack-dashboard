@@ -1,33 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   :root {
-    --tt-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --tt-bg-main: #FAF8F6;
+    --tt-font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
+    --tt-bg-main: #F6F6F7;
     --tt-bg-secondary: #FFFFFF;
     --tt-bg-card: #FFFFFF;
-    --tt-accent-primary: #D96B27;
-    --tt-accent-secondary: #E27D3B;
-    --tt-text-primary: #1A1410;
-    --tt-text-secondary: #73685F;
-    --tt-border: #EAE4DE;
+    --tt-accent-primary: #FFA13A;
+    --tt-accent-secondary: #FFB86B;
+    --tt-text-primary: #0B0B0C;
+    --tt-text-secondary: #6B6B6E;
+    --tt-border: #E5E5E7;
   }
 
   .dark {
-    --tt-bg-main: #0A0806;
-    --tt-bg-secondary: #110D0A;
-    --tt-bg-card: #17120E;
-    --tt-accent-primary: #E27D3B;
-    --tt-accent-secondary: #F08A4B;
-    --tt-text-primary: #F8F5F2;
-    --tt-text-secondary: #9E948B;
+    --tt-bg-main: #0B0B0C;
+    --tt-bg-secondary: #121214;
+    --tt-bg-card: #1A1A1C;
+    --tt-accent-primary: #FFA13A;
+    --tt-accent-secondary: #FFB86B;
+    --tt-text-primary: #FFFFFF;
+    --tt-text-secondary: #8A8A8A;
     --tt-border: rgba(255, 255, 255, 0.08);
   }
 
