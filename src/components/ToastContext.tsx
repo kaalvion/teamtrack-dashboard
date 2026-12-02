@@ -44,21 +44,21 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               key={toast.id}
               className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl p-4 shadow-lg border text-sm font-medium transition-all transform animate-in slide-in-from-bottom-5 duration-200 ${
                 isSuccess
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
                   : isError
-                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                  : 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/30'
+                  : 'bg-[#7855E9]/10 dark:bg-[#7855E9]/20 text-indigo-800 border-indigo-200'
               }`}
             >
               <div className="flex items-center gap-2.5">
                 {isSuccess && <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />}
                 {isError && <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />}
-                {!isSuccess && !isError && <Info className="h-5 w-5 text-indigo-600 shrink-0" />}
+                {!isSuccess && !isError && <Info className="h-5 w-5 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] shrink-0" />}
                 <span>{toast.message}</span>
               </div>
               <button
                 onClick={() => removeToast(toast.id)}
-                className="text-slate-400 hover:text-slate-700 transition"
+                className="text-[var(--tt-text-secondary)] hover:text-[var(--tt-text-primary)] transition"
               >
                 <X className="h-4 w-4" />
               </button>

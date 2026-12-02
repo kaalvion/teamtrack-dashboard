@@ -155,8 +155,29 @@ service cloud.firestore {
         (resource.data.userEmail != null && resource.data.userEmail.lower() == getUserEmail())
       );
 
-      // NO client writes: writes must be performed via Cloud Functions
-      allow write: if false;
+      // Admin can manually override attendance directly on Spark plan (linked atomically to a newly created auditLogs doc)
+      allow create, update: if isAuthorizedTeam() && isAdmin() &&
+        request.resource.data.userEmail is string &&
+        isTeamMemberEmail(request.resource.data.userEmail.lower()) &&
+        request.resource.data.userName is string &&
+        request.resource.data.userName.size() > 0 &&
+        request.resource.data.date is string &&
+        request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        attendanceId == request.resource.data.userEmail.lower() + '_' + request.resource.data.date &&
+        request.resource.data.status in ['present', 'absent', 'leave'] &&
+        request.resource.data.source == 'admin' &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.lastAuditId is string &&
+        !exists(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)) &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.action == 'ADMIN_SET_ATTENDANCE' &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.attendanceId == attendanceId &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.targetEmail.lower() == request.resource.data.userEmail.lower() &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.date == request.resource.data.date &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.adminEmail == getUserEmail() &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.newValue.status == request.resource.data.status &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.newValue.source == 'admin';
+
+      allow delete: if false;
     }
 
     // -------------------------------------------------------------------------
@@ -184,8 +205,41 @@ service cloud.firestore {
       // Read allowed for Admin only
       allow read: if isAuthorizedTeam() && isAdmin();
 
-      // NO client writes: server only
-      allow write: if false;
+      // Admin can create immutable audit logs linked atomically to an attendance override
+      allow create: if isAuthorizedTeam() && isAdmin() &&
+        request.resource.data.keys().hasOnly([
+          'action', 'adminEmail', 'targetEmail', 'date',
+          'attendanceId', 'oldValue', 'newValue', 'timestamp'
+        ]) &&
+        request.resource.data.action == 'ADMIN_SET_ATTENDANCE' &&
+        request.resource.data.adminEmail == getUserEmail() &&
+        request.resource.data.targetEmail is string &&
+        isTeamMemberEmail(request.resource.data.targetEmail.lower()) &&
+        request.resource.data.date is string &&
+        request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        request.resource.data.attendanceId == request.resource.data.targetEmail.lower() + '_' + request.resource.data.date &&
+        request.resource.data.oldValue is map &&
+        request.resource.data.oldValue.keys().hasOnly(['status', 'source']) &&
+        request.resource.data.newValue is map &&
+        request.resource.data.newValue.keys().hasOnly(['status', 'source']) &&
+        request.resource.data.timestamp == request.time &&
+        (
+          (exists(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)) &&
+            request.resource.data.oldValue.status == get(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.status &&
+            request.resource.data.oldValue.source == get(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.source
+          ) ||
+          (!exists(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)) &&
+            request.resource.data.oldValue.status == null &&
+            request.resource.data.oldValue.source == null
+          )
+        ) &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.userEmail.lower() == request.resource.data.targetEmail.lower() &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.date == request.resource.data.date &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.status == request.resource.data.newValue.status &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.source == request.resource.data.newValue.source &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.lastAuditId == logId;
+
+      allow update, delete: if false;
     }
 
     // -------------------------------------------------------------------------

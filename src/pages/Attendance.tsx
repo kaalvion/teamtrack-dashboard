@@ -199,8 +199,14 @@ export const AttendancePage: React.FC = () => {
       showToast(`Attendance updated for ${correctionTarget.userName} on ${correctionTarget.date}.`, 'success');
       setCorrectionTarget(null);
     } catch (err: any) {
-      console.error('Correction failed:', err);
-      showToast(err.message || 'Failed to update attendance', 'error');
+      console.error('Admin attendance override failed:', {
+        code: err?.code,
+        message: err?.message,
+        details: err?.details,
+        stack: err?.stack,
+      });
+      const detail = err?.code ? `[${err.code}] ${err.message}` : err?.message || 'Failed to update attendance';
+      showToast(detail, 'error');
     } finally {
       setCorrecting(false);
     }
@@ -240,18 +246,18 @@ export const AttendancePage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--tt-border)] pb-6">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-500/20">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#7855E9]/10 dark:bg-[#7855E9]/20 px-2.5 py-1 text-xs font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] ring-1 ring-indigo-500/20">
               <CalendarIcon className="h-3.5 w-3.5" />
               Attendance Portal (Asia/Kolkata)
             </span>
           </div>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--tt-text-primary)]">
             Attendance Tracking
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--tt-text-secondary)]">
             Monthly attendance ledger. Working days without a daily update are marked absent automatically.
           </p>
         </div>
@@ -259,13 +265,13 @@ export const AttendancePage: React.FC = () => {
         {/* Member Selector (Admin only) */}
         {isAdmin && (
           <div className="flex items-center gap-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
               View Member:
             </label>
             <select
               value={selectedMemberEmail}
               onChange={(e) => setSelectedMemberEmail(e.target.value)}
-              className="rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="rounded-xl border border-[var(--tt-border)] py-2 px-3 text-sm text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)] focus:outline-none focus:ring-1 focus:ring-indigo-600"
             >
               <option value="all">Overview (All Members)</option>
               {Object.entries(ALLOWED_GOOGLE_ACCOUNTS).map(([email, info]) => (
@@ -280,17 +286,17 @@ export const AttendancePage: React.FC = () => {
 
       {/* Admin Today's Status Table (All 4 Members) */}
       {isAdmin && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div className="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="overflow-hidden rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] shadow-xs">
+          <div className="p-4 sm:px-6 border-b border-[var(--tt-border)] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <UserCheck className="h-4 w-4 text-indigo-600" />
-              <h3 className="text-sm font-semibold text-slate-900">Today's Status Overview ({todayIST})</h3>
+              <UserCheck className="h-4 w-4 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]" />
+              <h3 className="text-sm font-semibold text-[var(--tt-text-primary)]">Today's Status Overview ({todayIST})</h3>
             </div>
-            <span className="text-xs text-slate-400">Updates live in real-time</span>
+            <span className="text-xs text-[var(--tt-text-secondary)]">Updates live in real-time</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <thead className="bg-[var(--tt-bg-main)] text-[var(--tt-text-secondary)] font-semibold border-b border-[var(--tt-border)]">
                 <tr>
                   <th className="py-3 px-4">Team Member</th>
                   <th className="py-3 px-4">Email</th>
@@ -299,38 +305,38 @@ export const AttendancePage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Admin Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-[var(--tt-border)] text-[var(--tt-text-primary)]">
                 {Object.entries(ALLOWED_GOOGLE_ACCOUNTS).map(([email, user]) => {
                   const rec = attendanceMap.get(`${email}_${todayIST}`);
                   const status = rec?.status;
                   const source = rec?.source;
 
                   return (
-                    <tr key={email} className="hover:bg-slate-50/50">
-                      <td className="py-3 px-4 font-semibold text-slate-900">{user.name}</td>
-                      <td className="py-3 px-4 font-mono text-slate-500">{email}</td>
+                    <tr key={email} className="hover:bg-[var(--tt-bg-main)]/50">
+                      <td className="py-3 px-4 font-semibold text-[var(--tt-text-primary)]">{user.name}</td>
+                      <td className="py-3 px-4 font-mono text-[var(--tt-text-secondary)]">{email}</td>
                       <td className="py-3 px-4">
                         {status === 'present' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                             <CheckCircle2 className="h-3 w-3" />
                             Present
                           </span>
                         ) : status === 'absent' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
                             <XCircle className="h-3 w-3" />
                             Absent
                           </span>
                         ) : status === 'leave' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#7855E9]/10 dark:bg-[#7855E9]/20 px-2.5 py-0.5 text-xs font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">
                             On Leave
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tt-bg-secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--tt-text-secondary)]">
                             Pending Update
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 capitalize text-slate-500">{source?.replace('_', ' ') || '—'}</td>
+                      <td className="py-3 px-4 capitalize text-[var(--tt-text-secondary)]">{source?.replace('_', ' ') || '—'}</td>
                       <td className="py-3 px-4 text-right">
                         <button
                           type="button"
@@ -343,7 +349,7 @@ export const AttendancePage: React.FC = () => {
                             });
                             setNewStatus(status === 'present' ? 'absent' : 'present');
                           }}
-                          className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                          className="rounded-lg border border-[var(--tt-border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] hover:bg-[#7855E9]/10 dark:bg-[#7855E9]/20 cursor-pointer"
                         >
                           Correct
                         </button>
@@ -358,22 +364,22 @@ export const AttendancePage: React.FC = () => {
       )}
 
       {/* Month Calendar Section */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
+      <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-6 shadow-xs space-y-6">
         {/* Month Navigator & KPI Counters */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--tt-border)] pb-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="rounded-lg p-1.5 border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+              className="rounded-lg p-1.5 border border-[var(--tt-border)] text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)] transition cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <h3 className="text-base font-bold text-slate-900 w-44 text-center">{monthName}</h3>
+            <h3 className="text-base font-bold text-[var(--tt-text-primary)] w-44 text-center">{monthName}</h3>
             <button
               type="button"
               onClick={handleNextMonth}
-              className="rounded-lg p-1.5 border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+              className="rounded-lg p-1.5 border border-[var(--tt-border)] text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)] transition cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -381,11 +387,11 @@ export const AttendancePage: React.FC = () => {
 
           {/* Month Present / Absent Counts */}
           <div className="flex items-center gap-4 text-xs font-semibold">
-            <div className="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200/60">
+            <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/30/60">
               <CheckCircle2 className="h-4 w-4" />
               <span>{monthStats.presentCount} Days Present</span>
             </div>
-            <div className="flex items-center gap-1.5 text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200/60">
+            <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/30/60">
               <XCircle className="h-4 w-4" />
               <span>{monthStats.absentCount} Days Absent</span>
             </div>
@@ -393,7 +399,7 @@ export const AttendancePage: React.FC = () => {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--tt-text-secondary)]">
           <div className="flex items-center gap-1.5">
             <div className="h-3 w-3 rounded-full bg-emerald-500" />
             <span>Present</span>
@@ -415,51 +421,51 @@ export const AttendancePage: React.FC = () => {
         {/* Calendar Grid */}
         <div className="grid grid-cols-7 gap-2">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-            <div key={d} className="text-center font-bold text-xs uppercase text-slate-400 py-1">
+            <div key={d} className="text-center font-bold text-xs uppercase text-[var(--tt-text-secondary)] py-1">
               {d}
             </div>
           ))}
 
           {calendarDays.map((day, idx) => {
             if (!day) {
-              return <div key={`empty-${idx}`} className="h-20 rounded-xl bg-slate-50/50" />;
+              return <div key={`empty-${idx}`} className="h-20 rounded-xl bg-[var(--tt-bg-main)]/50" />;
             }
 
             const recKey = `${effectiveMemberEmail}_${day.dateStr}`;
             const record = attendanceMap.get(recKey);
             const status = record?.status;
 
-            let bgColor = 'bg-white border-slate-200';
+            let bgColor = 'bg-[var(--tt-bg-card)] border-[var(--tt-border)]';
             let badge = null;
 
             if (day.isFuture) {
               if (status === 'leave') {
-                bgColor = 'bg-indigo-50/70 border-indigo-200 text-indigo-900';
-                badge = <span className="text-[10px] font-bold text-indigo-600">Approved Leave</span>;
+                bgColor = 'bg-[#7855E9]/10 dark:bg-[#7855E9]/20/70 border-indigo-200 text-indigo-900';
+                badge = <span className="text-[10px] font-bold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">Approved Leave</span>;
               } else {
-                bgColor = 'bg-slate-50/30 border-slate-100 text-slate-300';
+                bgColor = 'bg-[var(--tt-bg-main)]/30 border-[var(--tt-border)] text-slate-300';
               }
             } else if (day.isHoliday) {
-              bgColor = 'bg-amber-50/70 border-amber-200 text-amber-900';
-              badge = <span className="text-[10px] truncate block text-amber-700">{day.holidayName}</span>;
+              bgColor = 'bg-amber-500/10/70 border-amber-500/30 text-amber-900';
+              badge = <span className="text-[10px] truncate block text-amber-600 dark:text-amber-400">{day.holidayName}</span>;
             } else if (!day.isWorking) {
-              bgColor = 'bg-slate-100/70 border-slate-200 text-slate-400';
-              badge = <span className="text-[10px] text-slate-400">Off Day</span>;
+              bgColor = 'bg-[var(--tt-bg-secondary)]/70 border-[var(--tt-border)] text-[var(--tt-text-secondary)]';
+              badge = <span className="text-[10px] text-[var(--tt-text-secondary)]">Off Day</span>;
             } else if (status === 'present') {
-              bgColor = 'bg-emerald-50/70 border-emerald-200 text-emerald-900';
+              bgColor = 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900';
               badge = <span className="text-[10px] font-bold text-emerald-600">Present</span>;
             } else if (status === 'leave') {
-              bgColor = 'bg-indigo-50/70 border-indigo-200 text-indigo-900';
-              badge = <span className="text-[10px] font-bold text-indigo-600">On Leave</span>;
+              bgColor = 'bg-[#7855E9]/10 dark:bg-[#7855E9]/20/70 border-indigo-200 text-indigo-900';
+              badge = <span className="text-[10px] font-bold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">On Leave</span>;
             } else if (status === 'absent') {
-              bgColor = 'bg-rose-50/70 border-rose-200 text-rose-900';
+              bgColor = 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300';
               badge = <span className="text-[10px] font-bold text-rose-600">Absent</span>;
             } else if (day.isBeforeTracking) {
-              bgColor = 'bg-slate-50 border-slate-200 text-slate-400';
-              badge = <span className="text-[10px] text-slate-400">Pre-tracking</span>;
+              bgColor = 'bg-[var(--tt-bg-main)] border-[var(--tt-border)] text-[var(--tt-text-secondary)]';
+              badge = <span className="text-[10px] text-[var(--tt-text-secondary)]">Pre-tracking</span>;
             } else {
-              bgColor = 'bg-white border-slate-200';
-              badge = <span className="text-[10px] text-slate-400">Pending</span>;
+              bgColor = 'bg-[var(--tt-bg-card)] border-[var(--tt-border)]';
+              badge = <span className="text-[10px] text-[var(--tt-text-secondary)]">Pending</span>;
             }
 
             return (
@@ -495,11 +501,11 @@ export const AttendancePage: React.FC = () => {
 
       {/* Admin Company Holidays Management Section */}
       {isAdmin && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--tt-border)] pb-4">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Company Holidays</h3>
-              <p className="text-xs text-slate-500">Days configured as holidays are automatically skipped by the absentee job.</p>
+              <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">Company Holidays</h3>
+              <p className="text-xs text-[var(--tt-text-secondary)]">Days configured as holidays are automatically skipped by the absentee job.</p>
             </div>
             <button
               type="button"
@@ -512,19 +518,19 @@ export const AttendancePage: React.FC = () => {
           </div>
 
           {holidays.length === 0 ? (
-            <p className="text-xs text-slate-400 py-3">No company holidays scheduled.</p>
+            <p className="text-xs text-[var(--tt-text-secondary)] py-3">No company holidays scheduled.</p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[var(--tt-border)]">
               {holidays.map((h) => (
                 <div key={h.date} className="py-2.5 flex items-center justify-between text-xs">
                   <div>
-                    <span className="font-semibold text-slate-800">{h.name}</span>
-                    <span className="text-slate-400 ml-3 font-mono">{h.date}</span>
+                    <span className="font-semibold text-[var(--tt-text-primary)]">{h.name}</span>
+                    <span className="text-[var(--tt-text-secondary)] ml-3 font-mono">{h.date}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteHoliday(h.date)}
-                    className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                    className="p-1 text-[var(--tt-text-secondary)] hover:text-rose-600 transition cursor-pointer"
                     title="Remove Holiday"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -539,23 +545,23 @@ export const AttendancePage: React.FC = () => {
       {/* Admin Attendance Correction Dialog */}
       {correctionTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 className="text-base font-semibold text-slate-900">Admin Attendance Override</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Update attendance status for <span className="font-semibold text-slate-800">{correctionTarget.userName}</span> on{' '}
-              <span className="font-semibold text-slate-800">{correctionTarget.date}</span>. An immutable audit record will be logged.
+          <div className="w-full max-w-md rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-6 shadow-xl">
+            <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">Admin Attendance Override</h3>
+            <p className="mt-1 text-xs text-[var(--tt-text-secondary)]">
+              Update attendance status for <span className="font-semibold text-[var(--tt-text-primary)]">{correctionTarget.userName}</span> on{' '}
+              <span className="font-semibold text-[var(--tt-text-primary)]">{correctionTarget.date}</span>. An immutable audit record will be logged.
             </p>
 
             <div className="mt-4 space-y-3">
-              <label className="block text-xs font-semibold uppercase text-slate-600">Select Status</label>
+              <label className="block text-xs font-semibold uppercase text-[var(--tt-text-secondary)]">Select Status</label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setNewStatus('present')}
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                     newStatus === 'present'
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      ? 'bg-emerald-500/10 border-emerald-300 text-emerald-600 dark:text-emerald-300'
+                      : 'border-[var(--tt-border)] text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)]'
                   }`}
                 >
                   <CheckCircle2 className="h-4 w-4" />
@@ -566,8 +572,8 @@ export const AttendancePage: React.FC = () => {
                   onClick={() => setNewStatus('absent')}
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                     newStatus === 'absent'
-                      ? 'bg-rose-50 border-rose-300 text-rose-800'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      ? 'bg-rose-500/10 border-rose-300 text-rose-600 dark:text-rose-300'
+                      : 'border-[var(--tt-border)] text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)]'
                   }`}
                 >
                   <XCircle className="h-4 w-4" />
@@ -576,12 +582,12 @@ export const AttendancePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-[var(--tt-border)] pt-4">
               <button
                 type="button"
                 onClick={() => setCorrectionTarget(null)}
                 disabled={correcting}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="rounded-xl border border-[var(--tt-border)] px-4 py-2 text-xs font-semibold text-[var(--tt-text-primary)] hover:bg-[var(--tt-bg-main)] cursor-pointer"
               >
                 Cancel
               </button>
@@ -601,36 +607,36 @@ export const AttendancePage: React.FC = () => {
       {/* Add Holiday Modal */}
       {isHolidayModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 className="text-base font-semibold text-slate-900">Add Company Holiday</h3>
+          <div className="w-full max-w-sm rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-6 shadow-xl">
+            <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">Add Company Holiday</h3>
             <form onSubmit={handleAddHoliday} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600">Date (YYYY-MM-DD)</label>
+                <label className="block text-xs font-semibold uppercase text-[var(--tt-text-secondary)]">Date (YYYY-MM-DD)</label>
                 <input
                   type="date"
                   required
                   value={newHolidayDate}
                   onChange={(e) => setNewHolidayDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+                  className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:outline-none focus:ring-1 focus:ring-indigo-600"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600">Holiday Name</label>
+                <label className="block text-xs font-semibold uppercase text-[var(--tt-text-secondary)]">Holiday Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g., Independence Day"
                   value={newHolidayName}
                   onChange={(e) => setNewHolidayName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+                  className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:outline-none focus:ring-1 focus:ring-indigo-600"
                 />
               </div>
 
-              <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="mt-5 flex items-center justify-end gap-2 border-t border-[var(--tt-border)] pt-3">
                 <button
                   type="button"
                   onClick={() => setIsHolidayModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  className="rounded-xl border border-[var(--tt-border)] px-3 py-1.5 text-xs font-medium text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)] cursor-pointer"
                 >
                   Cancel
                 </button>

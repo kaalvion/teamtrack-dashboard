@@ -81,17 +81,17 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
   const statusConfig: Record<TaskStatus, { label: string; badge: string; dot: string }> = {
     pending: {
       label: 'Pending',
-      badge: 'bg-slate-100 text-slate-700 border-slate-200',
+      badge: 'bg-slate-500/10 text-[var(--tt-text-secondary)] border-[var(--tt-border)]',
       dot: 'bg-slate-400',
     },
     'in-progress': {
       label: 'In Progress',
-      badge: 'bg-blue-50 text-blue-700 border-blue-200',
+      badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
       dot: 'bg-blue-500',
     },
     completed: {
       label: 'Completed',
-      badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
       dot: 'bg-emerald-500',
     },
   };
@@ -100,15 +100,15 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
   const priorityConfig: Record<TaskPriority, { label: string; badge: string }> = {
     high: {
       label: 'High',
-      badge: 'bg-rose-50 text-rose-700 border-rose-200',
+      badge: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
     },
     medium: {
       label: 'Medium',
-      badge: 'bg-amber-50 text-amber-700 border-amber-200',
+      badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
     },
     low: {
       label: 'Low',
-      badge: 'bg-slate-100 text-slate-600 border-slate-200',
+      badge: 'bg-slate-500/10 text-[var(--tt-text-secondary)] border-[var(--tt-border)]',
     },
   };
 
@@ -123,8 +123,8 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
       onClick={() => onClick(task)}
       className={`group relative flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-all cursor-pointer hover:shadow-md ${
         isCompleted
-          ? 'border-emerald-200/80 bg-emerald-50/20 opacity-85 hover:opacity-100 hover:border-emerald-300'
-          : 'border-slate-200 bg-white hover:border-indigo-200'
+          ? 'border-emerald-500/30 bg-emerald-500/5 opacity-85 hover:opacity-100 hover:border-emerald-500/50'
+          : 'border-[var(--tt-border)] bg-[var(--tt-bg-card)] hover:border-[var(--tt-accent-primary)]/50'
       }`}
     >
       <div>
@@ -145,7 +145,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
             </span>
 
             {isOverdue && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700 animate-pulse">
+              <span className="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-600 dark:text-rose-400 animate-pulse">
                 <AlertTriangle className="h-3 w-3" />
                 Overdue
               </span>
@@ -160,7 +160,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
                 setShowDeleteConfirm(true);
               }}
               title="Delete task"
-              className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
+              className="rounded-lg p-1 text-[var(--tt-text-secondary)] hover:bg-rose-500/10 hover:text-rose-600 transition"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -171,15 +171,15 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
         <h4
           className={`mt-3 text-base font-semibold leading-snug line-clamp-2 transition-colors ${
             isCompleted
-              ? 'text-slate-700 line-through decoration-slate-400'
-              : 'text-slate-900 group-hover:text-indigo-600'
+              ? 'text-[var(--tt-text-secondary)] line-through decoration-slate-400'
+              : 'text-[var(--tt-text-primary)] group-hover:text-[var(--tt-accent-primary)] dark:group-hover:text-[var(--tt-accent-secondary)]'
           }`}
         >
           {task.title}
         </h4>
 
         {/* Description Preview */}
-        <p className="mt-1.5 text-sm text-slate-600 line-clamp-2 leading-relaxed">
+        <p className="mt-1.5 text-sm text-[var(--tt-text-secondary)] line-clamp-2 leading-relaxed">
           {task.description || 'No description provided.'}
         </p>
 
@@ -189,10 +189,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
             {task.dueDate && (
               <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 border ${
                 task.extendedDate 
-                  ? 'border-slate-200 bg-slate-50 text-slate-500 line-through' 
+                  ? 'border-[var(--tt-border)] bg-[var(--tt-bg-main)] text-[var(--tt-text-secondary)] line-through' 
                   : isOverdue 
-                  ? 'border-rose-200 bg-rose-50 text-rose-700 font-semibold' 
-                  : 'border-indigo-100 bg-indigo-50 text-indigo-700 font-medium'
+                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold' 
+                  : 'border-indigo-100 bg-[#7855E9]/10 dark:bg-[#7855E9]/20 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] font-medium'
               }`}>
                 Due: {formatDate(task.dueDate)}
               </span>
@@ -200,8 +200,8 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
             {task.extendedDate && (
               <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 border font-semibold ${
                 isOverdue
-                  ? 'border-rose-300 bg-rose-50 text-rose-700'
-                  : 'border-amber-200 bg-amber-50 text-amber-700'
+                  ? 'border-rose-300 bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                  : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
               }`}>
                 Extended: {formatDate(task.extendedDate)}
               </span>
@@ -211,13 +211,13 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
 
         {/* Notes (if any) */}
         {task.notes && (
-          <div className="mt-2.5 rounded-lg bg-slate-50/80 px-2.5 py-1.5 text-xs text-slate-500 border border-slate-100 italic line-clamp-1">
+          <div className="mt-2.5 rounded-lg bg-[var(--tt-bg-main)]/80 px-2.5 py-1.5 text-xs text-[var(--tt-text-secondary)] border border-[var(--tt-border)] italic line-clamp-1">
             "{task.notes}"
           </div>
         )}
       </div>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
+      <div className="mt-5 border-t border-[var(--tt-border)] pt-4">
         {/* Assigned Member & Mark-as-done / Reopen button */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -228,10 +228,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
               {initials}
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-800 leading-none">
+              <p className="text-xs font-semibold text-[var(--tt-text-primary)] leading-none">
                 {task.assignedTo}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5 leading-none">
+              <p className="text-[11px] text-[var(--tt-text-secondary)] mt-0.5 leading-none">
                 by {task.assignedBy || 'Team'}
               </p>
             </div>
@@ -244,7 +244,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
                 type="button"
                 onClick={handleStartWork}
                 disabled={loading}
-                className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1 rounded-xl border border-blue-500/30 bg-blue-500/10 px-2.5 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-100 transition cursor-pointer shadow-2xs"
                 title="Mark as In-Progress"
               >
                 <Play className="h-3 w-3 fill-blue-700" />
@@ -259,7 +259,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
                 disabled={loading}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer shadow-2xs ${
                   isCompleted
-                    ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border border-[var(--tt-border)] bg-[var(--tt-bg-card)] text-[var(--tt-text-primary)] hover:bg-[var(--tt-bg-secondary)]'
                     : 'bg-emerald-600 text-white hover:bg-emerald-500'
                 }`}
               >
@@ -280,9 +280,9 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
         </div>
 
         {/* Dates */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--tt-text-secondary)]">
           <span className="flex items-center gap-1">
-            <Calendar className="h-3 w-3 text-slate-400" />
+            <Calendar className="h-3 w-3 text-[var(--tt-text-secondary)]" />
             {createdAtText}
           </span>
           {completedAtText && (
@@ -300,8 +300,8 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
           onClick={(e) => e.stopPropagation()}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-white/95 p-5 text-center shadow-md animate-in fade-in duration-150"
         >
-          <p className="text-xs font-semibold text-slate-900">Delete this task?</p>
-          <p className="mt-1 text-[11px] text-slate-500">Will be safely preserved in History.</p>
+          <p className="text-xs font-semibold text-[var(--tt-text-primary)]">Delete this task?</p>
+          <p className="mt-1 text-[11px] text-[var(--tt-text-secondary)]">Will be safely preserved in History.</p>
           <div className="mt-3 flex items-center gap-2">
             <button
               type="button"
@@ -309,7 +309,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick }) => {
                 e.stopPropagation();
                 setShowDeleteConfirm(false);
               }}
-              className="rounded-lg border border-slate-200 px-3 py-1 text-xs text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="rounded-lg border border-[var(--tt-border)] px-3 py-1 text-xs text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)] cursor-pointer"
             >
               Cancel
             </button>

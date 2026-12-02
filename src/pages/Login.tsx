@@ -41,25 +41,25 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--tt-bg-main)] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="tt-card w-full max-w-md space-y-8 p-8 sm:p-10">
         {/* Brand / Header */}
         <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-200">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--tt-accent-primary)] text-white shadow-lg shadow-[#7855E9]/30">
             <CheckSquare className="h-7 w-7" />
           </div>
-          <h2 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-5 text-2xl font-bold tracking-tight text-[var(--tt-text-primary)]">
             Sign in to TeamTrack
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-[var(--tt-text-secondary)]">
             Business Daily Task Portal for the 4-member core team
           </p>
         </div>
 
         {/* Error notification alert */}
         {error && (
-          <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 animate-in fade-in">
-            <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-300 animate-in fade-in">
+            <AlertCircle className="h-5 w-5 shrink-0 text-rose-500 mt-0.5" />
             <div className="flex-1 font-medium">{error}</div>
           </div>
         )}
@@ -70,11 +70,11 @@ export const LoginPage: React.FC = () => {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-70 transition cursor-pointer"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-secondary)] px-4 py-3 text-sm font-semibold text-[var(--tt-text-primary)] shadow-xs hover:border-[var(--tt-accent-primary)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tt-accent-primary)] disabled:opacity-70 transition cursor-pointer"
           >
             {loading ? (
               <>
-                <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]" />
                 <span>Connecting to Google...</span>
               </>
             ) : (
@@ -103,7 +103,7 @@ export const LoginPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="pt-2 text-center text-xs text-slate-400 border-t border-slate-100">
+        <div className="pt-2 text-center text-xs text-[var(--tt-text-secondary)] border-t border-[var(--tt-border)]">
           Internal access restricted to registered team members.
         </div>
       </div>

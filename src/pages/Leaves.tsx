@@ -225,28 +225,28 @@ export const LeavesPage: React.FC = () => {
     switch (status) {
       case 'approved':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-200">
             <CheckCircle2 className="h-3 w-3" />
             Approved
           </span>
         );
       case 'rejected':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400 ring-1 ring-rose-200">
             <XCircle className="h-3 w-3" />
             Rejected
           </span>
         );
       case 'cancelled':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tt-bg-secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--tt-text-secondary)] ring-1 ring-slate-200">
             <Ban className="h-3 w-3" />
             Cancelled
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-amber-200">
             <Clock className="h-3 w-3" />
             Pending
           </span>
@@ -257,24 +257,24 @@ export const LeavesPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--tt-border)] pb-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-500/20">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#7855E9]/10 dark:bg-[#7855E9]/20 px-2.5 py-1 text-xs font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] ring-1 ring-indigo-500/20">
               <CalendarOff className="h-3.5 w-3.5" />
               Leave Management
             </span>
             {isAdmin && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-500/20">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Admin Approval Mode
               </span>
             )}
           </div>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--tt-text-primary)]">
             {isAdmin ? 'Team Leave Requests & Approvals' : 'Leave Applications'}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--tt-text-secondary)]">
             {isAdmin
               ? 'Review, approve, or reject member leave requests. Approved leaves count toward monthly limits.'
               : 'Apply for leave on future working days and track your monthly allowance.'}
@@ -286,8 +286,8 @@ export const LeavesPage: React.FC = () => {
           <div
             className={`rounded-2xl border px-4 py-3 text-sm font-semibold shadow-2xs ${
               myUsage.countedDays >= MONTHLY_ALLOWANCE_LIMIT
-                ? 'border-rose-200 bg-rose-50 text-rose-800'
-                : 'border-indigo-200 bg-indigo-50/70 text-indigo-900'
+                ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-300'
+                : 'border-indigo-200 bg-[#7855E9]/10 dark:bg-[#7855E9]/20/70 text-indigo-900'
             }`}
           >
             <div>
@@ -302,11 +302,11 @@ export const LeavesPage: React.FC = () => {
 
       {/* Warning when member reaches 2/2 limit */}
       {!isAdmin && myUsage.countedDays >= MONTHLY_ALLOWANCE_LIMIT && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 shadow-2xs">
+        <div className="flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-300 shadow-2xs">
           <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
           <div>
             <p className="font-semibold">Monthly Allowance Limit Reached</p>
-            <p className="text-xs text-rose-800 mt-0.5">
+            <p className="text-xs text-rose-600 dark:text-rose-300 mt-0.5">
               Warning: You have reached your monthly limit. One more leave or absence will lock your account for 7 days.
             </p>
           </div>
@@ -315,21 +315,21 @@ export const LeavesPage: React.FC = () => {
 
       {/* Member Leave Application Form */}
       {!isAdmin && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4 mb-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+        <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-6 shadow-xs">
+          <div className="flex items-center gap-2.5 border-b border-[var(--tt-border)] pb-4 mb-5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7855E9]/10 dark:bg-[#7855E9]/20 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">
               <Calendar className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Apply for Leave</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">Apply for Leave</h3>
+              <p className="text-xs text-[var(--tt-text-secondary)]">
                 Select a future working day (Monday–Saturday, excluding company holidays).
               </p>
             </div>
           </div>
 
           {formError && (
-            <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
               <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
               <span>{formError}</span>
             </div>
@@ -337,7 +337,7 @@ export const LeavesPage: React.FC = () => {
 
           <form onSubmit={handleApplyLeave} className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-start">
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-primary)]">
                 Leave Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -347,12 +347,12 @@ export const LeavesPage: React.FC = () => {
                 disabled={submitting}
                 value={leaveDate}
                 onChange={(e) => setLeaveDate(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-50"
+                className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-[var(--tt-bg-main)]"
               />
             </div>
 
             <div className="sm:col-span-6">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-primary)]">
                 Reason <span className="text-rose-500">*</span>
               </label>
               <input
@@ -363,7 +363,7 @@ export const LeavesPage: React.FC = () => {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Brief reason for your leave request..."
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-50"
+                className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] placeholder:text-[var(--tt-text-secondary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-[var(--tt-bg-main)]"
               />
             </div>
 
@@ -388,9 +388,9 @@ export const LeavesPage: React.FC = () => {
       )}
 
       {/* Leave Applications Table (History for Members, Approval Queue for Admin) */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 sm:px-6 border-b border-slate-100">
-          <h3 className="text-base font-semibold text-slate-900">
+      <div className="overflow-hidden rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] shadow-xs">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 sm:px-6 border-b border-[var(--tt-border)]">
+          <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">
             {isAdmin ? `All Leave Applications (${filteredLeaves.length})` : `Your Leave History (${filteredLeaves.length})`}
           </h3>
 
@@ -403,7 +403,7 @@ export const LeavesPage: React.FC = () => {
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition cursor-pointer ${
                   statusFilter === st
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    : 'bg-[var(--tt-bg-secondary)] text-[var(--tt-text-secondary)] hover:bg-slate-200'
                 }`}
               >
                 {st}
@@ -413,18 +413,18 @@ export const LeavesPage: React.FC = () => {
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-400 flex items-center justify-center gap-2">
+          <div className="p-8 text-center text-sm text-[var(--tt-text-secondary)] flex items-center justify-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
             <span>Loading leave records...</span>
           </div>
         ) : filteredLeaves.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-400">
+          <div className="p-10 text-center text-sm text-[var(--tt-text-secondary)]">
             No leave applications found matching this filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <thead className="bg-[var(--tt-bg-main)] text-[var(--tt-text-secondary)] font-semibold border-b border-[var(--tt-border)]">
                 <tr>
                   {isAdmin && <th className="py-3 px-4">Member</th>}
                   {isAdmin && <th className="py-3 px-4">Email</th>}
@@ -434,7 +434,7 @@ export const LeavesPage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-[var(--tt-border)] text-[var(--tt-text-primary)]">
                 {filteredLeaves.map((leave) => {
                   const leaveId = leave.id || `${leave.userEmail}_${leave.date}`;
                   const isBusy = actionLoadingId === leaveId;
@@ -447,10 +447,10 @@ export const LeavesPage: React.FC = () => {
                   const canAdminReview = isAdmin && leave.status === 'pending';
 
                   return (
-                    <tr key={leaveId} className="hover:bg-slate-50/50">
-                      {isAdmin && <td className="py-3 px-4 font-semibold text-slate-900">{leave.userName}</td>}
-                      {isAdmin && <td className="py-3 px-4 font-mono text-slate-500">{leave.userEmail}</td>}
-                      <td className="py-3 px-4 font-mono font-medium text-slate-900">{leave.date}</td>
+                    <tr key={leaveId} className="hover:bg-[var(--tt-bg-main)]/50">
+                      {isAdmin && <td className="py-3 px-4 font-semibold text-[var(--tt-text-primary)]">{leave.userName}</td>}
+                      {isAdmin && <td className="py-3 px-4 font-mono text-[var(--tt-text-secondary)]">{leave.userEmail}</td>}
+                      <td className="py-3 px-4 font-mono font-medium text-[var(--tt-text-primary)]">{leave.date}</td>
                       <td className="py-3 px-4 max-w-md">{leave.reason}</td>
                       <td className="py-3 px-4">{statusBadge(leave.status)}</td>
                       <td className="py-3 px-4 text-right">
@@ -468,7 +468,7 @@ export const LeavesPage: React.FC = () => {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleAdminReview(leave, 'rejected')}
-                              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-50"
+                              className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition cursor-pointer disabled:opacity-50"
                             >
                               {isBusy ? '...' : 'Reject'}
                             </button>
@@ -480,7 +480,7 @@ export const LeavesPage: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleCancelLeave(leave)}
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer disabled:opacity-50"
+                            className="rounded-lg border border-[var(--tt-border)] bg-[var(--tt-bg-card)] px-2.5 py-1 text-[11px] font-semibold text-[var(--tt-text-secondary)] hover:bg-rose-500/10 hover:text-rose-600 hover:border-rose-500/30 transition cursor-pointer disabled:opacity-50"
                           >
                             {isBusy ? 'Cancelling...' : 'Cancel'}
                           </button>

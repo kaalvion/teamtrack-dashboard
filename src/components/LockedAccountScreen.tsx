@@ -40,63 +40,63 @@ export const LockedAccountScreen: React.FC = () => {
   const remaining = formatRemainingLockTime(accountLock?.lockExpiresAt, nowMs);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-lg rounded-2xl border border-rose-200 bg-white p-8 sm:p-10 shadow-sm space-y-6">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--tt-bg-main)] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="tt-card w-full max-w-lg border-rose-500/30 p-8 sm:p-10 space-y-6">
         {/* Icon & Heading */}
         <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 ring-4 ring-rose-50">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500 ring-4 ring-rose-500/10">
             <Lock className="h-7 w-7" />
           </div>
-          <h2 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-5 text-2xl font-bold tracking-tight text-[var(--tt-text-primary)]">
             Your account is temporarily locked.
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Signed in as <span className="font-medium text-slate-700">{userProfile?.name || currentUser?.email}</span>
+          <p className="mt-2 text-sm text-[var(--tt-text-secondary)]">
+            Signed in as <span className="font-medium text-[var(--tt-text-primary)]">{userProfile?.name || currentUser?.email}</span>
           </p>
         </div>
 
         {/* Highlighted Unlock & Countdown Banner */}
-        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 text-center space-y-1.5">
-          <p className="text-sm font-semibold text-rose-900">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-center space-y-1.5">
+          <p className="text-sm font-semibold text-rose-600 dark:text-rose-400 dark:text-rose-300">
             Your account is locked until {formattedUnlockDate}.
           </p>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
             <Clock className="h-3.5 w-3.5" />
             <span>Remaining time: {remaining.text}</span>
           </div>
         </div>
 
         {/* Details Grid */}
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
+        <div className="space-y-3 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] p-4 text-xs">
           <div className="flex items-start gap-2.5">
             <AlertOctagon className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-slate-700 block">Lock Reason</span>
-              <p className="text-slate-600 mt-0.5">
+              <span className="font-semibold text-[var(--tt-text-primary)] block">Lock Reason</span>
+              <p className="text-[var(--tt-text-secondary)] mt-0.5">
                 {accountLock?.lockReason || 'Exceeded monthly allowance of 2 leave/absent days.'}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 border-t border-slate-200/80 pt-3">
+          <div className="grid grid-cols-2 gap-3 border-t border-[var(--tt-border)] pt-3">
             <div className="flex items-start gap-2">
-              <Calendar className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+              <Calendar className="h-4 w-4 text-[var(--tt-text-secondary)] shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-slate-700 block">Lock Start Date</span>
-                <span className="text-slate-600">{formattedStartDate}</span>
+                <span className="font-semibold text-[var(--tt-text-primary)] block">Lock Start Date</span>
+                <span className="text-[var(--tt-text-secondary)]">{formattedStartDate}</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
-              <Calendar className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+              <Calendar className="h-4 w-4 text-[var(--tt-text-secondary)] shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-slate-700 block">Unlock Date</span>
-                <span className="text-slate-600">{formattedUnlockDate}</span>
+                <span className="font-semibold text-[var(--tt-text-primary)] block">Unlock Date</span>
+                <span className="text-[var(--tt-text-secondary)]">{formattedUnlockDate}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center text-xs text-[var(--tt-text-secondary)]">
           Access to Dashboard, Tasks, History, Daily Updates, Attendance, and Leave Management is suspended until the lock expires or is lifted by an administrator.
         </p>
 
@@ -105,7 +105,7 @@ export const LockedAccountScreen: React.FC = () => {
           <button
             type="button"
             onClick={logout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] px-4 py-2.5 text-sm font-semibold text-[var(--tt-text-primary)] shadow-2xs hover:bg-[var(--tt-bg-main)] transition cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign Out</span>

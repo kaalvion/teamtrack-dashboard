@@ -91,25 +91,25 @@ export const NotificationBell: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
+        className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] text-[var(--tt-text-primary)] hover:opacity-80 transition cursor-pointer"
         aria-label="Notifications"
         title="Notifications"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-[var(--tt-bg-secondary)]">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] shadow-2xl z-50 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[var(--tt-border)] px-4 py-3">
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-semibold text-slate-900">Notifications</h4>
+              <h4 className="text-sm font-semibold text-[var(--tt-text-primary)]">Notifications</h4>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                <span className="rounded-full bg-[#7855E9]/15 px-2 py-0.5 text-[11px] font-semibold text-[#6941C6] dark:text-[#A98BFF]">
                   {unreadCount} unread
                 </span>
               )}
@@ -120,7 +120,7 @@ export const NotificationBell: React.FC = () => {
                 type="button"
                 disabled={markingAll}
                 onClick={handleMarkAllRead}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#6941C6] dark:text-[#A98BFF] hover:opacity-80 cursor-pointer disabled:opacity-50"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 <span>Mark all read</span>
@@ -128,17 +128,17 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-80 overflow-y-auto divide-y divide-[var(--tt-border)]">
             {loading ? (
-              <div className="py-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+              <div className="py-8 flex items-center justify-center gap-2 text-xs text-[var(--tt-text-secondary)]">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Loading notifications...</span>
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-10 px-4 text-center">
-                <Inbox className="mx-auto h-6 w-6 text-slate-300 mb-2" />
-                <p className="text-xs font-medium text-slate-600">You're all caught up!</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <Inbox className="mx-auto h-6 w-6 text-[var(--tt-text-secondary)] opacity-50 mb-2" />
+                <p className="text-xs font-medium text-[var(--tt-text-primary)]">You're all caught up!</p>
+                <p className="text-[11px] text-[var(--tt-text-secondary)] mt-0.5">
                   No notifications yet.
                 </p>
               </div>
@@ -148,13 +148,15 @@ export const NotificationBell: React.FC = () => {
                   key={n.id}
                   type="button"
                   onClick={() => handleMarkRead(n)}
-                  className={`w-full text-left px-4 py-3 flex items-start gap-3 transition hover:bg-slate-50 cursor-pointer ${
-                    !n.read ? 'bg-indigo-50/40' : 'bg-white'
+                  className={`w-full text-left px-4 py-3 flex items-start gap-3 transition hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${
+                    !n.read ? 'bg-[#7855E9]/10' : ''
                   }`}
                 >
                   <div
                     className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                      !n.read ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-400'
+                      !n.read
+                        ? 'bg-[#7855E9]/20 text-[#6941C6] dark:text-[#A98BFF]'
+                        : 'bg-slate-500/10 text-[var(--tt-text-secondary)]'
                     }`}
                   >
                     <Calendar className="h-3.5 w-3.5" />
@@ -163,15 +165,19 @@ export const NotificationBell: React.FC = () => {
                     <div className="flex items-center justify-between gap-2">
                       <p
                         className={`text-xs truncate ${
-                          !n.read ? 'font-semibold text-slate-900' : 'font-medium text-slate-700'
+                          !n.read
+                            ? 'font-semibold text-[var(--tt-text-primary)]'
+                            : 'font-medium text-[var(--tt-text-secondary)]'
                         }`}
                       >
                         {n.title}
                       </p>
-                      {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-600" />}
+                      {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-[#7855E9]" />}
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{n.message}</p>
-                    <p className="text-[10px] text-slate-400 mt-1">
+                    <p className="text-[11px] text-[var(--tt-text-secondary)] mt-0.5 line-clamp-2">
+                      {n.message}
+                    </p>
+                    <p className="text-[10px] text-[var(--tt-text-secondary)] opacity-75 mt-1">
                       {formatDateTime(n.createdAt)}
                     </p>
                   </div>

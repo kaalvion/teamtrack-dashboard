@@ -91,16 +91,16 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-5 sm:p-6 shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="flex items-center justify-between border-b border-[var(--tt-border)] pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7855E9]/10 dark:bg-[#7855E9]/20 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">
               <Plus className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Create New Daily Task</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">Create New Daily Task</h3>
+              <p className="text-xs text-[var(--tt-text-secondary)]">
                 Default status: Pending {isAdmin ? `(Admin Mode)` : `(Self-Assignment)`}
               </p>
             </div>
@@ -108,7 +108,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50 transition cursor-pointer"
+            className="rounded-lg p-1.5 text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-secondary)] hover:text-[var(--tt-text-secondary)] disabled:opacity-50 transition cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -116,7 +116,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
 
         {/* Error notification */}
         {error && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
             <span className="leading-relaxed">{error}</span>
           </div>
@@ -125,7 +125,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
         {/* Form */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
               Task Title <span className="text-rose-500">*</span>
             </label>
             <input
@@ -135,12 +135,12 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Finalize Q3 Financial Report"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-50 disabled:text-slate-500"
+              className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] placeholder:text-[var(--tt-text-secondary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-[var(--tt-bg-main)] disabled:text-[var(--tt-text-secondary)]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
               Description <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -150,13 +150,13 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Outline specific objectives, deliverables, or checklist items..."
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-50 disabled:text-slate-500"
+              className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] placeholder:text-[var(--tt-text-secondary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-[var(--tt-bg-main)] disabled:text-[var(--tt-text-secondary)]"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                 Assign To
               </label>
               {isAdmin ? (
@@ -164,7 +164,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                   disabled={isSubmitting}
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white disabled:bg-slate-50 disabled:text-slate-500"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-[var(--tt-bg-card)] disabled:bg-[var(--tt-bg-main)] disabled:text-[var(--tt-text-secondary)]"
                 >
                   {TEAM_MEMBERS.map((m) => (
                     <option key={m} value={m}>
@@ -173,21 +173,21 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                   ))}
                 </select>
               ) : (
-                <div className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                <div className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] px-3 py-2 text-sm text-[var(--tt-text-primary)]">
                   {assignedBy} (You)
                 </div>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                 Priority
               </label>
               <select
                 disabled={isSubmitting}
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white disabled:bg-slate-50 disabled:text-slate-500"
+                className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-[var(--tt-bg-card)] disabled:bg-[var(--tt-bg-main)] disabled:text-[var(--tt-text-secondary)]"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -197,7 +197,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
               Target Deadline (Due Date)
             </label>
             <input
@@ -205,12 +205,12 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
               disabled={isSubmitting}
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white disabled:bg-slate-50 disabled:text-slate-500"
+              className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-[var(--tt-bg-card)] disabled:bg-[var(--tt-bg-main)] disabled:text-[var(--tt-text-secondary)]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
               Additional Notes
             </label>
             <textarea
@@ -219,17 +219,17 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any dependencies, external links, or notes..."
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-50 disabled:text-slate-500"
+              className="mt-1.5 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] placeholder:text-[var(--tt-text-secondary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-[var(--tt-bg-main)] disabled:text-[var(--tt-text-secondary)]"
             />
           </div>
 
           {/* Submit Actions */}
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--tt-border)] pt-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+              className="rounded-xl border border-[var(--tt-border)] px-4 py-2 text-xs font-semibold text-[var(--tt-text-primary)] hover:bg-[var(--tt-bg-main)] transition cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>

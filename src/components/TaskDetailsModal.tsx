@@ -140,17 +140,17 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-5 sm:p-6 shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="flex items-center justify-between border-b border-[var(--tt-border)] pb-4">
           <div className="flex items-center gap-2">
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
                 task.priority === 'high'
-                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                   : task.priority === 'medium'
-                  ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                  : 'bg-slate-100 text-slate-700 border border-slate-200'
+                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                  : 'bg-[var(--tt-bg-secondary)] text-[var(--tt-text-primary)] border border-[var(--tt-border)]'
               }`}
             >
               {task.priority} Priority
@@ -158,10 +158,10 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                 task.status === 'completed'
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                   : task.status === 'in-progress'
-                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                  : 'bg-slate-100 text-slate-700 border border-slate-200'
+                  ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30'
+                  : 'bg-[var(--tt-bg-secondary)] text-[var(--tt-text-primary)] border border-[var(--tt-border)]'
               }`}
             >
               {task.status.replace('-', ' ')}
@@ -172,7 +172,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
             {!isEditing && canEditOrDelete && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                className="flex items-center gap-1 rounded-lg border border-[var(--tt-border)] px-2.5 py-1 text-xs font-medium text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)] transition cursor-pointer"
                 title="Edit Task"
               >
                 <Edit2 className="h-3.5 w-3.5" />
@@ -181,7 +181,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
             )}
             <button
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+              className="rounded-lg p-1.5 text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-secondary)] hover:text-[var(--tt-text-secondary)] transition"
             >
               <X className="h-5 w-5" />
             </button>
@@ -190,20 +190,20 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
 
         {/* Delete Confirmation Box */}
         {showDeleteConfirm ? (
-          <div className="my-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center">
+          <div className="my-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-center">
             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-600 mb-2">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <h4 className="text-sm font-semibold text-rose-900">
+            <h4 className="text-sm font-semibold text-rose-600 dark:text-rose-300">
               Are you sure you want to delete this task?
             </h4>
-            <p className="mt-1 text-xs text-rose-700">
+            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
               This task will be archived and removed from the active dashboard.
             </p>
             <div className="mt-4 flex items-center justify-center gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--tt-text-primary)] hover:bg-[var(--tt-bg-main)]"
               >
                 Cancel
               </button>
@@ -220,7 +220,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
           /* Edit Mode Form */
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                 Task Title
               </label>
               <input
@@ -228,12 +228,12 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+                className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                 Description
               </label>
               <textarea
@@ -241,19 +241,19 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
                 required
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+                className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                   Assigned Member
                 </label>
                 <select
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
+                  className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)]"
                 >
                   {TEAM_MEMBERS.map((m) => (
                     <option key={m} value={m}>
@@ -264,13 +264,13 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                   Priority
                 </label>
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
+                  className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)]"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -279,13 +279,13 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                   Status
                 </label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
+                  className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)]"
                 >
                   <option value="pending">Pending</option>
                   <option value="in-progress">In Progress</option>
@@ -296,32 +296,32 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                   Target Due Date
                 </label>
                 <input
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
+                  className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                   Extended Date (If Exceeded)
                 </label>
                 <input
                   type="date"
                   value={extendedDate}
                   onChange={(e) => setExtendedDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
+                  className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                 Notes
               </label>
               <input
@@ -329,15 +329,15 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Additional notes..."
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="mt-1 w-full rounded-xl border border-[var(--tt-border)] px-3 py-2 text-sm text-[var(--tt-text-primary)]"
               />
             </div>
 
-            <div className="mt-5 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="mt-5 flex items-center justify-end gap-3 border-t border-[var(--tt-border)] pt-4">
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="rounded-xl border border-[var(--tt-border)] px-3.5 py-2 text-xs font-medium text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)] cursor-pointer"
               >
                 Cancel
               </button>
@@ -354,23 +354,23 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
           /* View Mode */
           <div className="mt-5 space-y-5">
             <div>
-              <h3 className="text-xl font-bold text-slate-900">{task.title}</h3>
-              <p className="mt-2 text-sm text-slate-600 whitespace-pre-wrap leading-relaxed">
+              <h3 className="text-xl font-bold text-[var(--tt-text-primary)]">{task.title}</h3>
+              <p className="mt-2 text-sm text-[var(--tt-text-secondary)] whitespace-pre-wrap leading-relaxed">
                 {task.description}
               </p>
             </div>
 
             {/* Due Date & Extended Date details */}
             {(task.dueDate || task.extendedDate) && (
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3 text-xs">
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] p-3 text-xs">
                 {task.dueDate && (
-                  <div className="flex items-center gap-1.5 text-slate-700">
-                    <span className="font-semibold text-slate-900">Target Due Date:</span>
+                  <div className="flex items-center gap-1.5 text-[var(--tt-text-primary)]">
+                    <span className="font-semibold text-[var(--tt-text-primary)]">Target Due Date:</span>
                     <span>{formatDate(task.dueDate)}</span>
                   </div>
                 )}
                 {task.extendedDate && (
-                  <div className="flex items-center gap-1.5 text-amber-700">
+                  <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
                     <span className="font-semibold text-amber-900">Extended Date:</span>
                     <span>{formatDate(task.extendedDate)}</span>
                   </div>
@@ -379,13 +379,13 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
             )}
 
             {task.notes && (
-              <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 border border-slate-100">
-                <span className="font-semibold text-slate-800">Notes:</span> {task.notes}
+              <div className="rounded-xl bg-[var(--tt-bg-main)] p-3 text-xs text-[var(--tt-text-secondary)] border border-[var(--tt-border)]">
+                <span className="font-semibold text-[var(--tt-text-primary)]">Notes:</span> {task.notes}
               </div>
             )}
 
             {/* Member Card */}
-            <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+            <div className="flex items-center justify-between rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)]/70 p-3.5">
               <div className="flex items-center gap-3">
                 <div
                   className={`flex h-9 w-9 items-center justify-center rounded-full font-bold text-xs ring-2 ${memberColors.bg} ${memberColors.text} ${memberColors.ring}`}
@@ -393,11 +393,11 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
                   {initials}
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-800">Assigned To: {task.assignedTo}</p>
-                  <p className="text-[11px] text-slate-400">Created by {task.assignedBy || 'Team'}</p>
+                  <p className="text-xs font-semibold text-[var(--tt-text-primary)]">Assigned To: {task.assignedTo}</p>
+                  <p className="text-[11px] text-[var(--tt-text-secondary)]">Created by {task.assignedBy || 'Team'}</p>
                 </div>
               </div>
-              <div className="text-right text-[11px] text-slate-400">
+              <div className="text-right text-[11px] text-[var(--tt-text-secondary)]">
                 <div className="flex items-center gap-1 justify-end">
                   <Calendar className="h-3 w-3" />
                   <span>{createdAtText}</span>
@@ -409,12 +409,12 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({ task, isOpen
             </div>
 
             {/* Actions Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tt-border)] pt-4">
               {canEditOrDelete ? (
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-500/10 transition cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Delete Task</span>

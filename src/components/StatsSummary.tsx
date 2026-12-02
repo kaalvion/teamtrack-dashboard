@@ -15,53 +15,53 @@ export const StatsSummary: React.FC<StatsProps> = ({
   completed,
 }) => {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {/* Total Tasks */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-sm">
+      <div className="tt-card p-4 sm:p-5 transition hover:border-[var(--tt-accent-primary)]/40">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-500">Total Tasks</span>
-          <div className="rounded-xl bg-indigo-50 p-2.5 text-indigo-600">
-            <CheckSquare className="h-5 w-5" />
+          <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">Total Tasks</span>
+          <div className="rounded-xl bg-[#7855E9]/10 dark:bg-[#7855E9]/20 p-2 sm:p-2.5 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">
+            <CheckSquare className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
-        <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{total}</p>
-        <p className="mt-1 text-xs text-slate-400">All registered tasks</p>
+        <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tt-text-primary)]">{total}</p>
+        <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">All registered tasks</p>
       </div>
 
       {/* Pending */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-sm">
+      <div className="tt-card p-4 sm:p-5 transition hover:border-[var(--tt-accent-primary)]/40">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-500">Pending</span>
-          <div className="rounded-xl bg-slate-100 p-2.5 text-slate-600">
-            <Clock className="h-5 w-5" />
+          <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">Pending</span>
+          <div className="rounded-xl bg-amber-500/10 dark:bg-amber-500/20 p-2 sm:p-2.5 text-amber-600 dark:text-amber-400">
+            <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
-        <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{pending}</p>
-        <p className="mt-1 text-xs text-slate-400">Awaiting start</p>
+        <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tt-text-primary)]">{pending}</p>
+        <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">Awaiting start</p>
       </div>
 
       {/* In-Progress */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-sm">
+      <div className="tt-card p-4 sm:p-5 transition hover:border-[var(--tt-accent-primary)]/40">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-500">In-Progress</span>
-          <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
-            <AlertCircle className="h-5 w-5" />
+          <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">In-Progress</span>
+          <div className="rounded-xl bg-blue-500/10 dark:bg-blue-500/20 p-2 sm:p-2.5 text-blue-600 dark:text-blue-400">
+            <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
-        <p className="mt-3 text-3xl font-bold tracking-tight text-blue-600">{inProgress}</p>
-        <p className="mt-1 text-xs text-slate-400">Currently active</p>
+        <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-blue-600 dark:text-blue-400">{inProgress}</p>
+        <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">Currently active</p>
       </div>
 
       {/* Completed */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-sm">
+      <div className="tt-card p-4 sm:p-5 transition hover:border-[var(--tt-accent-primary)]/40">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-500">Completed</span>
-          <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
-            <CheckCircle2 className="h-5 w-5" />
+          <span className="text-xs sm:text-sm font-medium text-[var(--tt-text-secondary)]">Completed</span>
+          <div className="rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 p-2 sm:p-2.5 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
-        <p className="mt-3 text-3xl font-bold tracking-tight text-emerald-600">{completed}</p>
-        <p className="mt-1 text-xs text-slate-400">Finished tasks</p>
+        <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">{completed}</p>
+        <p className="mt-1 text-[11px] sm:text-xs text-[var(--tt-text-secondary)]">Finished tasks</p>
       </div>
     </div>
   );

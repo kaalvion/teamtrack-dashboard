@@ -209,27 +209,27 @@ export const MigrationPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Header */}
-      <div className="border-b border-slate-200 pb-6">
+      <div className="border-b border-[var(--tt-border)] pb-6">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-500/20">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
             <Database className="h-3.5 w-3.5" />
             Admin Database Utility
           </span>
         </div>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--tt-text-primary)]">
           Phase 2 Task Ownership Migration
         </h2>
-        <p className="mt-1 text-sm text-slate-500 max-w-3xl">
+        <p className="mt-1 text-sm text-[var(--tt-text-secondary)] max-w-3xl">
           Safely map existing tasks from name-based identifiers to verified Google Email ownership keys (`assignedToEmail`, `createdByEmail`).
         </p>
       </div>
 
       {migrationDone && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 flex items-start gap-4">
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 flex items-start gap-4">
           <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
           <div>
             <h3 className="text-base font-semibold text-emerald-900">Migration Completed Successfully</h3>
-            <p className="mt-1 text-sm text-emerald-700">
+            <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-400">
               All tasks now have valid `assignedToEmail` and `createdByEmail` fields. You can now publish the new Firestore security rules in Firebase Console.
             </p>
           </div>
@@ -239,20 +239,20 @@ export const MigrationPage: React.FC = () => {
       {/* Stepper Controls */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Step 1: Backup */}
-        <div className={`rounded-2xl border p-5 bg-white shadow-xs ${backupDownloaded ? 'border-emerald-200' : 'border-slate-200'}`}>
+        <div className={`rounded-2xl border p-5 bg-[var(--tt-bg-card)] shadow-xs ${backupDownloaded ? 'border-emerald-500/30' : 'border-[var(--tt-border)]'}`}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Step 1</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-secondary)]">Step 1</span>
             {backupDownloaded && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
           </div>
-          <h4 className="mt-2 text-base font-semibold text-slate-900">Download Backup</h4>
-          <p className="mt-1 text-xs text-slate-500">
+          <h4 className="mt-2 text-base font-semibold text-[var(--tt-text-primary)]">Download Backup</h4>
+          <p className="mt-1 text-xs text-[var(--tt-text-secondary)]">
             Export a full JSON dump of all tasks prior to running any batch updates.
           </p>
           <button
             type="button"
             onClick={handleDownloadBackup}
             disabled={loading}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer shadow-2xs"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] py-2 px-3 text-xs font-semibold text-[var(--tt-text-primary)] hover:bg-[var(--tt-bg-main)] transition cursor-pointer shadow-2xs"
           >
             <Download className="h-4 w-4" />
             <span>Download JSON Backup</span>
@@ -260,20 +260,20 @@ export const MigrationPage: React.FC = () => {
         </div>
 
         {/* Step 2: Dry Run */}
-        <div className={`rounded-2xl border p-5 bg-white shadow-xs ${dryRunExecuted ? 'border-emerald-200' : 'border-slate-200'}`}>
+        <div className={`rounded-2xl border p-5 bg-[var(--tt-bg-card)] shadow-xs ${dryRunExecuted ? 'border-emerald-500/30' : 'border-[var(--tt-border)]'}`}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Step 2</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-secondary)]">Step 2</span>
             {dryRunExecuted && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
           </div>
-          <h4 className="mt-2 text-base font-semibold text-slate-900">Dry Run Analysis</h4>
-          <p className="mt-1 text-xs text-slate-500">
+          <h4 className="mt-2 text-base font-semibold text-[var(--tt-text-primary)]">Dry Run Analysis</h4>
+          <p className="mt-1 text-xs text-[var(--tt-text-secondary)]">
             Simulate the email mapping and verify matched vs. unmatched tasks without writing.
           </p>
           <button
             type="button"
             onClick={handleDryRun}
             disabled={!backupDownloaded || loading}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50 shadow-2xs"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] py-2 px-3 text-xs font-semibold text-[var(--tt-text-primary)] hover:bg-[var(--tt-bg-main)] transition cursor-pointer disabled:opacity-50 shadow-2xs"
           >
             <RefreshCw className="h-4 w-4" />
             <span>Run Dry Run</span>
@@ -281,13 +281,13 @@ export const MigrationPage: React.FC = () => {
         </div>
 
         {/* Step 3: Execute */}
-        <div className={`rounded-2xl border p-5 bg-white shadow-xs ${migrationDone ? 'border-emerald-200' : 'border-slate-200'}`}>
+        <div className={`rounded-2xl border p-5 bg-[var(--tt-bg-card)] shadow-xs ${migrationDone ? 'border-emerald-500/30' : 'border-[var(--tt-border)]'}`}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Step 3</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-secondary)]">Step 3</span>
             {migrationDone && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
           </div>
-          <h4 className="mt-2 text-base font-semibold text-slate-900">Execute Migration</h4>
-          <p className="mt-1 text-xs text-slate-500">
+          <h4 className="mt-2 text-base font-semibold text-[var(--tt-text-primary)]">Execute Migration</h4>
+          <p className="mt-1 text-xs text-[var(--tt-text-secondary)]">
             Write `assignedToEmail` and `createdByEmail` in an idempotent batched write.
           </p>
           <button
@@ -305,21 +305,21 @@ export const MigrationPage: React.FC = () => {
       {/* Dry Run Summary Stats */}
       {dryRunStats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Total Tasks</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{dryRunStats.total}</p>
+          <div className="rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-4">
+            <p className="text-xs font-medium text-[var(--tt-text-secondary)]">Total Tasks</p>
+            <p className="text-2xl font-bold text-[var(--tt-text-primary)] mt-1">{dryRunStats.total}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Already Migrated</p>
+          <div className="rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-4">
+            <p className="text-xs font-medium text-[var(--tt-text-secondary)]">Already Migrated</p>
             <p className="text-2xl font-bold text-emerald-600 mt-1">{dryRunStats.alreadyMigrated}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Ready to Migrate</p>
-            <p className="text-2xl font-bold text-indigo-600 mt-1">{dryRunStats.readyToMigrate}</p>
+          <div className="rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-4">
+            <p className="text-xs font-medium text-[var(--tt-text-secondary)]">Ready to Migrate</p>
+            <p className="text-2xl font-bold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] mt-1">{dryRunStats.readyToMigrate}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Unmatched / Ambiguous</p>
-            <p className={`text-2xl font-bold mt-1 ${dryRunStats.unmatched > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
+          <div className="rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-4">
+            <p className="text-xs font-medium text-[var(--tt-text-secondary)]">Unmatched / Ambiguous</p>
+            <p className={`text-2xl font-bold mt-1 ${dryRunStats.unmatched > 0 ? 'text-amber-600' : 'text-[var(--tt-text-primary)]'}`}>
               {dryRunStats.unmatched}
             </p>
           </div>
@@ -327,12 +327,12 @@ export const MigrationPage: React.FC = () => {
       )}
 
       {/* Candidates Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-slate-900">Task Candidates ({candidates.length})</h3>
+      <div className="overflow-hidden rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] shadow-xs">
+        <div className="p-4 sm:px-6 border-b border-[var(--tt-border)] flex items-center justify-between">
+          <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">Task Candidates ({candidates.length})</h3>
           <button
             onClick={loadTasks}
-            className="flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-500 font-medium"
+            className="flex items-center gap-1 text-xs text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] hover:text-indigo-500 font-medium"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Refresh</span>
@@ -341,7 +341,7 @@ export const MigrationPage: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+            <thead className="bg-[var(--tt-bg-main)] text-[var(--tt-text-secondary)] font-semibold border-b border-[var(--tt-border)]">
               <tr>
                 <th className="py-3 px-4">Task Title</th>
                 <th className="py-3 px-4">Current Assignee</th>
@@ -351,19 +351,19 @@ export const MigrationPage: React.FC = () => {
                 <th className="py-3 px-4">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-[var(--tt-border)] text-[var(--tt-text-primary)]">
               {candidates.map((c) => {
                 const manual = manualSelections[c.id];
                 const targetEmail = manual || c.suggestedAssignedToEmail;
 
                 return (
-                  <tr key={c.id} className="hover:bg-slate-50/50">
-                    <td className="py-3 px-4 font-medium text-slate-900 max-w-xs truncate" title={c.title}>
+                  <tr key={c.id} className="hover:bg-[var(--tt-bg-main)]/50">
+                    <td className="py-3 px-4 font-medium text-[var(--tt-text-primary)] max-w-xs truncate" title={c.title}>
                       {c.title}
                     </td>
                     <td className="py-3 px-4">{c.assignedTo || '—'}</td>
-                    <td className="py-3 px-4 text-slate-500">{c.assignedBy || '—'}</td>
-                    <td className="py-3 px-4 font-mono text-slate-500">
+                    <td className="py-3 px-4 text-[var(--tt-text-secondary)]">{c.assignedBy || '—'}</td>
+                    <td className="py-3 px-4 font-mono text-[var(--tt-text-secondary)]">
                       {c.currentAssignedToEmail || <span className="text-amber-600">missing</span>}
                     </td>
                     <td className="py-3 px-4 font-mono">
@@ -371,7 +371,7 @@ export const MigrationPage: React.FC = () => {
                         <select
                           value={manual || ''}
                           onChange={(e) => handleManualSelect(c.id, e.target.value)}
-                          className="rounded-lg border border-amber-300 bg-amber-50 py-1 px-2 text-xs text-amber-900 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                          className="rounded-lg border border-amber-300 bg-amber-500/10 py-1 px-2 text-xs text-amber-900 focus:outline-none focus:ring-1 focus:ring-amber-500"
                         >
                           <option value="">-- Choose Member --</option>
                           <option value="kaalvion@gmail.com">Assign to Admin (Kaalvion)</option>
@@ -381,24 +381,24 @@ export const MigrationPage: React.FC = () => {
                           <option value="atharvbhagat1400@gmail.com">Atharv Bhagat</option>
                         </select>
                       ) : (
-                        <span className="text-slate-800">{targetEmail}</span>
+                        <span className="text-[var(--tt-text-primary)]">{targetEmail}</span>
                       )}
                     </td>
                     <td className="py-3 px-4">
                       {c.status === 'already_migrated' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tt-bg-secondary)] px-2 py-0.5 text-[10px] font-medium text-[var(--tt-text-secondary)]">
                           Already Migrated
                         </span>
                       ) : c.status === 'matched' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                           Auto-Matched
                         </span>
                       ) : manual ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#7855E9]/10 dark:bg-[#7855E9]/20 px-2 py-0.5 text-[10px] font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">
                           Manually Resolved
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
                           Needs Manual Pick
                         </span>
                       )}

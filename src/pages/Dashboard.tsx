@@ -199,10 +199,10 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* 1. Header with team branding and active user */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--tt-border)] pb-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-500/20">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#7855E9]/10 dark:bg-[#7855E9]/20 px-2.5 py-1 text-xs font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] ring-1 ring-[#7855E9]/20">
               <Sparkles className="h-3.5 w-3.5" />
               Team Daily Task Portal
             </span>
@@ -210,17 +210,17 @@ export const DashboardPage: React.FC = () => {
             {/* Cloud Firestore Connection & Synchronization State Indicator */}
             {syncMeta && !firestoreError && (
               syncMeta.hasPendingWrites ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-500/20">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   Syncing to Cloud...
                 </span>
               ) : syncMeta.fromCache ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-300/40">
-                  <CloudOff className="h-3.5 w-3.5 text-slate-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--tt-bg-card)] px-2.5 py-1 text-xs font-medium text-[var(--tt-text-secondary)] ring-1 ring-[var(--tt-border)]">
+                  <CloudOff className="h-3.5 w-3.5" />
                   Offline (Cached view)
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20">
                   <Cloud className="h-3.5 w-3.5" />
                   Cloud Synced
                 </span>
@@ -228,10 +228,10 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
 
-          <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tt-text-primary)]">
             Welcome back, {memberName}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--tt-text-secondary)]">
             Manage daily assignments, update task states, and track team progress in real time.
           </p>
         </div>
@@ -240,7 +240,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition cursor-pointer"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[var(--tt-accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tt-accent-primary)] transition cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Task</span>
@@ -250,8 +250,8 @@ export const DashboardPage: React.FC = () => {
 
       {/* Firestore Connection Error Banner */}
       {firestoreError && (
-        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600" />
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-400 dark:text-rose-300">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-rose-500" />
           <div className="flex-1">
             <span className="font-semibold">Cloud Connection Alert: </span>
             <span>{firestoreError} Tasks will save locally and sync once connection is restored.</span>
@@ -261,12 +261,12 @@ export const DashboardPage: React.FC = () => {
 
       {/* Daily Attendance Banner */}
       {hasSubmittedToday === false && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-2xs">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
           <div className="flex items-start sm:items-center gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5 sm:mt-0" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500 mt-0.5 sm:mt-0" />
             <div>
-              <p className="font-semibold text-amber-950">Daily Update Pending</p>
-              <p className="text-xs text-amber-800">
+              <p className="font-semibold text-amber-950 dark:text-amber-100">Daily Update Pending</p>
+              <p className="text-xs text-amber-600 dark:text-amber-300 dark:text-amber-300">
                 You have not submitted today's update. Submit before midnight (IST) or you will be marked absent.
               </p>
             </div>
@@ -282,15 +282,15 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {hasSubmittedToday === true && (
-        <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-800 shadow-2xs">
+        <div className="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-600 dark:text-emerald-300 dark:text-emerald-200">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
             <span className="font-semibold">Today: Present</span>
-            <span className="text-emerald-700 hidden sm:inline">• Daily update submitted for {todayIST}.</span>
+            <span className="text-emerald-600 dark:text-emerald-400 dark:text-emerald-300 hidden sm:inline">• Daily update submitted for {todayIST}.</span>
           </div>
           <NavLink
             to="/daily"
-            className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+            className="font-semibold text-emerald-600 dark:text-emerald-400 dark:text-emerald-300 hover:underline"
           >
             View / Edit Update &rarr;
           </NavLink>
@@ -321,14 +321,14 @@ export const DashboardPage: React.FC = () => {
           ))}
         </div>
       ) : filteredTasks.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-14 px-4 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+        <div className="tt-card flex flex-col items-center justify-center border-dashed py-14 px-4 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7855E9]/10 dark:bg-[#7855E9]/20 text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]">
             <CheckSquare className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-900">
+          <h3 className="mt-4 text-base font-semibold text-[var(--tt-text-primary)]">
             {tasks.length === 0 ? 'No tasks found' : 'No matching tasks'}
           </h3>
-          <p className="mt-1 text-sm text-slate-500 max-w-sm">
+          <p className="mt-1 text-sm text-[var(--tt-text-secondary)] max-w-sm">
             {tasks.length === 0
               ? 'No active tasks yet. Click "Add Task" to create one.'
               : 'No tasks match your selected filter criteria. Try resetting filters.'}
@@ -336,7 +336,7 @@ export const DashboardPage: React.FC = () => {
           {tasks.length > 0 && (
             <button
               onClick={handleResetFilters}
-              className="mt-4 text-xs font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer"
+              className="mt-4 text-xs font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] hover:underline cursor-pointer"
             >
               Clear all filters
             </button>
@@ -369,13 +369,13 @@ export const DashboardPage: React.FC = () => {
               <section
                 key={member}
                 aria-label={`Tasks assigned to ${member}`}
-                className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all hover:border-slate-300"
+                className="tt-card overflow-hidden transition-all hover:border-[var(--tt-accent-primary)]/40"
               >
                 {/* Collapsible Header */}
                 <button
                   type="button"
                   onClick={() => toggleMemberCollapse(member)}
-                  className="w-full flex items-center justify-between p-4 sm:px-6 bg-white hover:bg-slate-50/70 transition-colors text-left border-b border-slate-100 cursor-pointer select-none"
+                  className="w-full flex items-center justify-between p-4 sm:px-6 bg-[var(--tt-bg-card)] hover:bg-[var(--tt-bg-main)]/50 transition-colors text-left border-b border-[var(--tt-border)] cursor-pointer select-none"
                   aria-expanded={!isCollapsed}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -388,22 +388,22 @@ export const DashboardPage: React.FC = () => {
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-semibold text-slate-900 tracking-tight">
+                        <span className="text-base font-semibold text-[var(--tt-text-primary)] tracking-tight">
                           {member}
                         </span>
-                        <span className="text-xs font-semibold text-slate-400">
+                        <span className="text-xs font-semibold text-[var(--tt-text-secondary)]">
                           ({initials})
                         </span>
                       </div>
                       
                       {/* Secondary status breakdown */}
-                      <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 mt-0.5 text-xs text-[var(--tt-text-secondary)]">
                         {taskCount === 0 ? (
                           <span>0 active tasks</span>
                         ) : (
                           <>
-                            <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                              <Clock className="h-3 w-3 text-slate-400" />
+                            <span className="inline-flex items-center gap-1 font-medium text-[var(--tt-text-primary)]">
+                              <Clock className="h-3 w-3 text-[var(--tt-text-secondary)]" />
                               {activeCount} active
                             </span>
                             <span className="text-slate-300">•</span>
@@ -423,14 +423,14 @@ export const DashboardPage: React.FC = () => {
                       className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
                         taskCount > 0
                           ? `${colors.bg} ${colors.text} ${colors.ring}`
-                          : 'bg-slate-100 text-slate-500 ring-slate-200'
+                          : 'bg-[var(--tt-bg-secondary)] text-[var(--tt-text-secondary)] ring-slate-200'
                       }`}
                     >
                       {taskCount} {taskCount === 1 ? 'Task' : 'Tasks'}
                     </span>
 
                     {/* Chevron Indicator with smooth transition */}
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--tt-text-secondary)] hover:text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-secondary)] transition">
                       {isCollapsed ? (
                         <ChevronRight className="h-4 w-4 transition-transform duration-200 ease-in-out" />
                       ) : (
@@ -447,17 +447,17 @@ export const DashboardPage: React.FC = () => {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="p-4 sm:p-6 bg-slate-50/40">
+                    <div className="p-4 sm:p-6 bg-[var(--tt-bg-main)]/40">
                       {memberTasks.length === 0 ? (
-                        <div className="flex items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-white py-3.5 px-4 text-slate-600">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+                        <div className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--tt-border)] bg-[var(--tt-bg-card)] py-3.5 px-4 text-[var(--tt-text-secondary)]">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--tt-bg-secondary)] text-[var(--tt-text-secondary)]">
                             <Inbox className="h-4 w-4" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-slate-800">
+                            <p className="text-sm font-medium text-[var(--tt-text-primary)]">
                               No tasks for {member}
                             </p>
-                            <p className="text-xs text-slate-400 truncate">
+                            <p className="text-xs text-[var(--tt-text-secondary)] truncate">
                               {filters.status !== 'all' || filters.searchQuery || filters.dateRange !== 'all'
                                 ? 'No tasks match current filter criteria.'
                                 : 'No active tasks assigned.'}

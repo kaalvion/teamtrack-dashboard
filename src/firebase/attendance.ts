@@ -7,9 +7,11 @@ import {
   where,
   onSnapshot,
   serverTimestamp,
+  runTransaction,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { db, functions, DailyUpdateDocument, AttendanceDocument, CompanyHolidayDocument } from './firebase';
+import { auth, db, functions, DailyUpdateDocument, AttendanceDocument, CompanyHolidayDocument } from './firebase';
+import { ALLOWED_GOOGLE_ACCOUNTS } from '../utils/teamConstants';
 
 /**
  * Call server-side Cloud Function saveDailyUpdate
@@ -36,27 +38,72 @@ export const callSaveDailyUpdate = async (params: {
 };
 
 /**
- * Call server-side Cloud Function adminSetAttendance (Admin only)
+ * Admin Attendance Override (Spark-compatible atomic Firestore transaction).
+ * Updates /attendance/{email}_{date} and writes an immutable /auditLogs entry atomically.
  */
 export const callAdminSetAttendance = async (params: {
   email: string;
   date: string;
   status: 'present' | 'absent';
 }) => {
-  const adminFn = httpsCallable<{
-    email: string;
-    date: string;
-    status: 'present' | 'absent';
-  }, {
-    success: boolean;
-    docKey: string;
-    date: string;
-    targetEmail: string;
-    status: string;
-  }>(functions, 'adminSetAttendance');
+  const adminEmail = (auth.currentUser?.email || '').toLowerCase().trim();
+  const targetEmail = params.email.toLowerCase().trim();
+  const targetUser = ALLOWED_GOOGLE_ACCOUNTS[targetEmail];
 
-  const result = await adminFn(params);
-  return result.data;
+  if (!adminEmail) {
+    throw new Error('You must be signed in to perform an attendance override.');
+  }
+  if (!targetUser) {
+    throw new Error(`Target email ${targetEmail} is not in the authorized team list.`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(params.date)) {
+    throw new Error('Date must be a valid YYYY-MM-DD string.');
+  }
+
+  const docKey = `${targetEmail}_${params.date}`;
+  const attRef = doc(db, 'attendance', docKey);
+  const auditRef = doc(collection(db, 'auditLogs'));
+
+  await runTransaction(db, async (tx) => {
+    const existingSnap = await tx.get(attRef);
+    const oldStatus = existingSnap.exists() ? existingSnap.data()?.status ?? null : null;
+    const oldSource = existingSnap.exists() ? existingSnap.data()?.source ?? null : null;
+    const now = serverTimestamp();
+
+    tx.set(
+      attRef,
+      {
+        userEmail: targetEmail,
+        userName: targetUser.name,
+        date: params.date,
+        status: params.status,
+        source: 'admin',
+        lastAuditId: auditRef.id,
+        createdAt: existingSnap.exists() ? existingSnap.data()?.createdAt || now : now,
+        updatedAt: now,
+      },
+      { merge: true }
+    );
+
+    tx.set(auditRef, {
+      action: 'ADMIN_SET_ATTENDANCE',
+      adminEmail,
+      targetEmail,
+      date: params.date,
+      attendanceId: docKey,
+      oldValue: { status: oldStatus, source: oldSource },
+      newValue: { status: params.status, source: 'admin' },
+      timestamp: now,
+    });
+  });
+
+  return {
+    success: true,
+    docKey,
+    date: params.date,
+    targetEmail,
+    status: params.status,
+  };
 };
 
 /**

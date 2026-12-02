@@ -10,11 +10,11 @@ export const App: React.FC = () => {
   const showNavbar = Boolean(currentUser) && !(isLocked && userProfile?.role !== 'admin');
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      {/* Navbar is only visible to authenticated, unlocked users on portal pages */}
+    <div className="min-h-screen bg-[var(--tt-bg-main)] text-[var(--tt-text-primary)] flex flex-col font-sans">
+      {/* Navbar + Sidebar only visible to authenticated, unlocked users */}
       {showNavbar && <Navbar />}
 
-      <main className="flex-1">
+      <main className={`flex-1 ${showNavbar ? 'lg:pl-64' : ''}`}>
         <Routes>
           {/* Public login route: If logged in, redirects automatically to Dashboard */}
           <Route

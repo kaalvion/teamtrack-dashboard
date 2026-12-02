@@ -182,10 +182,10 @@ export const HistoryPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       {/* 1. Header with Title and Prominent Download PDF Button */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--tt-border)] pb-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-500/20">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#7855E9]/10 dark:bg-[#7855E9]/20 px-2.5 py-1 text-xs font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] ring-1 ring-indigo-500/20">
               <History className="h-3.5 w-3.5" />
               Permanent Task Audit & Records
             </span>
@@ -193,27 +193,27 @@ export const HistoryPage: React.FC = () => {
             {/* Cloud Firestore Sync Status Indicator */}
             {syncMeta && !firestoreError && (
               syncMeta.hasPendingWrites ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-500/20">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   Syncing to Cloud...
                 </span>
               ) : syncMeta.fromCache ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-300/40">
-                  <CloudOff className="h-3.5 w-3.5 text-slate-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--tt-bg-secondary)] px-2.5 py-1 text-xs font-medium text-[var(--tt-text-secondary)] ring-1 ring-slate-300/40">
+                  <CloudOff className="h-3.5 w-3.5 text-[var(--tt-text-secondary)]" />
                   Offline (Cached view)
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20">
                   <Cloud className="h-3.5 w-3.5" />
                   Cloud Synced
                 </span>
               )
             )}
           </div>
-          <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tt-text-primary)]">
             Task History & Archives
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--tt-text-secondary)]">
             Complete lifecycle archive of all team tasks. Data is persisted in Cloud Firestore.
           </p>
         </div>
@@ -225,7 +225,7 @@ export const HistoryPage: React.FC = () => {
             disabled={filteredTasks.length === 0 || exporting}
             className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition cursor-pointer shadow-xs ${
               filteredTasks.length === 0
-                ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-60'
+                ? 'bg-[var(--tt-bg-secondary)] text-[var(--tt-text-secondary)] border border-[var(--tt-border)] cursor-not-allowed opacity-60'
                 : 'bg-indigo-600 text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600'
             }`}
             title={filteredTasks.length === 0 ? 'No tasks to export' : 'Download PDF report'}
@@ -247,7 +247,7 @@ export const HistoryPage: React.FC = () => {
 
       {/* Firestore Connection Error Banner */}
       {firestoreError && (
-        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-300">
           <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600" />
           <div className="flex-1">
             <span className="font-semibold">Cloud Connection Alert: </span>
@@ -257,11 +257,11 @@ export const HistoryPage: React.FC = () => {
       )}
 
       {/* 2. Filter Bar with Show Deleted Tasks Toggle */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
+      <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-4 sm:p-5 shadow-xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
           {/* Keyword search */}
           <div className={`relative sm:col-span-2 ${isAdmin ? 'lg:col-span-4' : 'lg:col-span-6'}`}>
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--tt-text-secondary)]">
               <Search className="h-4 w-4" />
             </div>
             <input
@@ -269,7 +269,7 @@ export const HistoryPage: React.FC = () => {
               placeholder="Search by title, description or keyword..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="w-full rounded-xl border border-[var(--tt-border)] py-2 pl-9 pr-3 text-sm text-[var(--tt-text-primary)] placeholder:text-[var(--tt-text-secondary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
             />
           </div>
 
@@ -279,7 +279,7 @@ export const HistoryPage: React.FC = () => {
               <select
                 value={memberFilter}
                 onChange={(e) => setMemberFilter(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white"
+                className="w-full rounded-xl border border-[var(--tt-border)] py-2 px-3 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-[var(--tt-bg-card)]"
               >
                 <option value="all">All Members (4)</option>
                 {TEAM_MEMBERS.map((m) => (
@@ -296,7 +296,7 @@ export const HistoryPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white"
+              className="w-full rounded-xl border border-[var(--tt-border)] py-2 px-3 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-[var(--tt-bg-card)]"
             >
               <option value="all">All Statuses</option>
               <option value="completed">Completed</option>
@@ -311,7 +311,7 @@ export const HistoryPage: React.FC = () => {
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as any)}
-              className="w-full rounded-xl border border-slate-300 py-2 px-3 text-sm text-slate-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-white"
+              className="w-full rounded-xl border border-[var(--tt-border)] py-2 px-3 text-sm text-[var(--tt-text-primary)] focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 bg-[var(--tt-bg-card)]"
             >
               <option value="all">All Time</option>
               <option value="today">Today</option>
@@ -324,7 +324,7 @@ export const HistoryPage: React.FC = () => {
           <div className="flex justify-end lg:col-span-1">
             <button
               onClick={handleResetFilters}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 transition w-full justify-center"
+              className="flex items-center gap-1.5 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-main)] px-3 py-2 text-xs font-medium text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-secondary)] transition w-full justify-center"
               title="Reset Filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -334,37 +334,37 @@ export const HistoryPage: React.FC = () => {
         </div>
 
         {/* Show Deleted Tasks Toggle & Active Count */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tt-border)] pt-3">
           <div className="flex items-center gap-2">
             <input
               id="showDeletedToggle"
               type="checkbox"
               checked={showDeleted}
               onChange={(e) => setShowDeleted(e.target.checked)}
-              className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              className="h-4 w-4 rounded-md border-[var(--tt-border)] text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] focus:ring-indigo-500 cursor-pointer"
             />
             <label
               htmlFor="showDeletedToggle"
-              className="text-xs font-medium text-slate-600 cursor-pointer select-none"
+              className="text-xs font-medium text-[var(--tt-text-secondary)] cursor-pointer select-none"
             >
               Show deleted tasks in audit log
             </label>
           </div>
 
-          <div className="text-xs font-medium text-slate-500">
-            Showing <span className="font-semibold text-slate-800">{filteredTasks.length}</span> of{' '}
-            <span className="font-semibold text-slate-800">{tasks.length}</span> recorded tasks
+          <div className="text-xs font-medium text-[var(--tt-text-secondary)]">
+            Showing <span className="font-semibold text-[var(--tt-text-primary)]">{filteredTasks.length}</span> of{' '}
+            <span className="font-semibold text-[var(--tt-text-primary)]">{tasks.length}</span> recorded tasks
           </div>
         </div>
       </div>
 
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] shadow-xs">
         {loading ? (
           <div className="p-6">
             <div className="hidden md:block">
-              <table className="min-w-full divide-y divide-slate-200">
-                <tbody className="divide-y divide-slate-100 bg-white">
+              <table className="min-w-full divide-y divide-[var(--tt-border)]">
+                <tbody className="divide-y divide-[var(--tt-border)] bg-[var(--tt-bg-card)]">
                   <TableRowSkeleton />
                   <TableRowSkeleton />
                   <TableRowSkeleton />
@@ -374,16 +374,16 @@ export const HistoryPage: React.FC = () => {
               </table>
             </div>
             <div className="md:hidden flex flex-col items-center justify-center py-12 gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-              <p className="text-sm font-medium text-slate-500">Loading audit records...</p>
+              <Loader2 className="h-8 w-8 animate-spin text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)]" />
+              <p className="text-sm font-medium text-[var(--tt-text-secondary)]">Loading audit records...</p>
             </div>
           </div>
         ) : filteredTasks.length > 0 ? (
           <>
             {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <table className="min-w-full divide-y divide-[var(--tt-border)] text-left text-sm">
+                <thead className="bg-[var(--tt-bg-main)]/80 text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">
                   <tr>
                     <th scope="col" className="px-6 py-3.5">
                       Task Title & Description
@@ -408,7 +408,7 @@ export const HistoryPage: React.FC = () => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-[var(--tt-border)] bg-[var(--tt-bg-card)]">
                   {filteredTasks.map((task) => {
                     const memberColors = getMemberColors(task.assignedTo);
                     const initials = getInitials(task.assignedTo);
@@ -418,30 +418,30 @@ export const HistoryPage: React.FC = () => {
                     return (
                       <tr
                         key={task.id}
-                        className={`transition-colors hover:bg-slate-50/80 ${
-                          task.deleted ? 'bg-rose-50/20 opacity-60' : ''
+                        className={`transition-colors hover:bg-[var(--tt-bg-main)]/80 ${
+                          task.deleted ? 'bg-rose-500/10/20 opacity-60' : ''
                         }`}
                       >
                         {/* Title & Description */}
                         <td className="px-6 py-4 max-w-xs">
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-slate-900 leading-snug">
+                            <span className="font-semibold text-[var(--tt-text-primary)] leading-snug">
                               {task.title}
                             </span>
                             {task.deleted && (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                              <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
                                 <Trash2 className="h-3 w-3" />
                                 Deleted
                               </span>
                             )}
                           </div>
                           {task.description && (
-                            <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                            <p className="mt-1 text-xs text-[var(--tt-text-secondary)] line-clamp-2 leading-relaxed">
                               {task.description}
                             </p>
                           )}
                           {task.notes && (
-                            <p className="mt-1 text-[11px] text-slate-400 italic">
+                            <p className="mt-1 text-[11px] text-[var(--tt-text-secondary)] italic">
                               "{task.notes}"
                             </p>
                           )}
@@ -456,14 +456,14 @@ export const HistoryPage: React.FC = () => {
                             >
                               {initials}
                             </div>
-                            <span className="text-xs font-medium text-slate-800">
+                            <span className="text-xs font-medium text-[var(--tt-text-primary)]">
                               {task.assignedTo}
                             </span>
                           </div>
                         </td>
 
                         {/* Created By */}
-                        <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-600">
+                        <td className="px-6 py-4 whitespace-nowrap text-xs text-[var(--tt-text-secondary)]">
                           {task.assignedBy || 'Team Member'}
                         </td>
 
@@ -472,10 +472,10 @@ export const HistoryPage: React.FC = () => {
                           <span
                             className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                               task.status === 'completed'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                                 : task.status === 'in-progress'
-                                ? 'border-blue-200 bg-blue-50 text-blue-700'
-                                : 'border-slate-200 bg-slate-100 text-slate-700'
+                                ? 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                                : 'border-[var(--tt-border)] bg-[var(--tt-bg-secondary)] text-[var(--tt-text-primary)]'
                             }`}
                           >
                             {task.status.replace('-', ' ')}
@@ -487,10 +487,10 @@ export const HistoryPage: React.FC = () => {
                           <span
                             className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold uppercase tracking-wider ${
                               task.priority === 'high'
-                                ? 'border-rose-200 bg-rose-50 text-rose-700'
+                                ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                                 : task.priority === 'medium'
-                                ? 'border-amber-200 bg-amber-50 text-amber-700'
-                                : 'border-slate-200 bg-slate-100 text-slate-600'
+                                ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                : 'border-[var(--tt-border)] bg-[var(--tt-bg-secondary)] text-[var(--tt-text-secondary)]'
                             }`}
                           >
                             {task.priority}
@@ -498,7 +498,7 @@ export const HistoryPage: React.FC = () => {
                         </td>
 
                         {/* Created Date */}
-                        <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-500">
+                        <td className="px-6 py-4 whitespace-nowrap text-xs text-[var(--tt-text-secondary)]">
                           {createdAtText}
                         </td>
 
@@ -510,7 +510,7 @@ export const HistoryPage: React.FC = () => {
                               {completedAtText}
                             </span>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-[var(--tt-text-secondary)]">—</span>
                           )}
                         </td>
                       </tr>
@@ -521,7 +521,7 @@ export const HistoryPage: React.FC = () => {
             </div>
 
             {/* Mobile Cards View */}
-            <div className="block md:hidden divide-y divide-slate-100">
+            <div className="block md:hidden divide-y divide-[var(--tt-border)]">
               {filteredTasks.map((task) => {
                 const memberColors = getMemberColors(task.assignedTo);
                 const initials = getInitials(task.assignedTo);
@@ -532,7 +532,7 @@ export const HistoryPage: React.FC = () => {
                   <div
                     key={task.id}
                     className={`p-4 transition-colors ${
-                      task.deleted ? 'bg-rose-50/20 opacity-60' : 'bg-white'
+                      task.deleted ? 'bg-rose-500/10/20 opacity-60' : 'bg-[var(--tt-bg-card)]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -540,10 +540,10 @@ export const HistoryPage: React.FC = () => {
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${
                             task.priority === 'high'
-                              ? 'border-rose-200 bg-rose-50 text-rose-700'
+                              ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                               : task.priority === 'medium'
-                              ? 'border-amber-200 bg-amber-50 text-amber-700'
-                              : 'border-slate-200 bg-slate-100 text-slate-600'
+                              ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                              : 'border-[var(--tt-border)] bg-[var(--tt-bg-secondary)] text-[var(--tt-text-secondary)]'
                           }`}
                         >
                           {task.priority}
@@ -552,17 +552,17 @@ export const HistoryPage: React.FC = () => {
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                             task.status === 'completed'
-                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                               : task.status === 'in-progress'
-                              ? 'border-blue-200 bg-blue-50 text-blue-700'
-                              : 'border-slate-200 bg-slate-100 text-slate-700'
+                              ? 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                              : 'border-[var(--tt-border)] bg-[var(--tt-bg-secondary)] text-[var(--tt-text-primary)]'
                           }`}
                         >
                           {task.status}
                         </span>
 
                         {task.deleted && (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
+                          <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
                             <Trash2 className="h-3 w-3" />
                             Deleted
                           </span>
@@ -570,26 +570,26 @@ export const HistoryPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <h4 className="mt-2 text-sm font-semibold text-slate-900">{task.title}</h4>
+                    <h4 className="mt-2 text-sm font-semibold text-[var(--tt-text-primary)]">{task.title}</h4>
                     {task.description && (
-                      <p className="mt-1 text-xs text-slate-600 line-clamp-3">
+                      <p className="mt-1 text-xs text-[var(--tt-text-secondary)] line-clamp-3">
                         {task.description}
                       </p>
                     )}
 
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                    <div className="mt-3 flex items-center justify-between border-t border-[var(--tt-border)] pt-3 text-xs">
                       <div className="flex items-center gap-2">
                         <div
                           className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ring-1 ${memberColors.bg} ${memberColors.text} ${memberColors.ring}`}
                         >
                           {initials}
                         </div>
-                        <span className="font-medium text-slate-800">{task.assignedTo}</span>
+                        <span className="font-medium text-[var(--tt-text-primary)]">{task.assignedTo}</span>
                       </div>
-                      <span className="text-[11px] text-slate-400">by {task.assignedBy}</span>
+                      <span className="text-[11px] text-[var(--tt-text-secondary)]">by {task.assignedBy}</span>
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--tt-text-secondary)]">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
                         {createdAtText}
@@ -608,11 +608,11 @@ export const HistoryPage: React.FC = () => {
           </>
         ) : (
           <div className="p-12 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400 mb-3">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--tt-bg-secondary)] text-[var(--tt-text-secondary)] mb-3">
               <FileSpreadsheet className="h-6 w-6" />
             </div>
-            <h4 className="text-sm font-semibold text-slate-800">No tasks to export</h4>
-            <p className="mt-1 text-xs text-slate-500">
+            <h4 className="text-sm font-semibold text-[var(--tt-text-primary)]">No tasks to export</h4>
+            <p className="mt-1 text-xs text-[var(--tt-text-secondary)]">
               No tasks match your current filter or search criteria.
             </p>
           </div>

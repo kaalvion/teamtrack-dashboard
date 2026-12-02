@@ -231,24 +231,24 @@ export const AnalyticsPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Header & Date Filter */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-200 pb-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-[var(--tt-border)] pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-500/20">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#7855E9]/10 dark:bg-[#7855E9]/20 px-2.5 py-1 text-xs font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] ring-1 ring-indigo-500/20">
             <BarChart3 className="h-3.5 w-3.5" />
             Admin Analytics (Read-Only)
           </span>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--tt-text-primary)]">
             Team Performance & Attendance Analytics
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Selected Range: <span className="font-semibold text-slate-700">{range.startDate}</span> to{' '}
-            <span className="font-semibold text-slate-700">{range.endDate}</span> (IST)
+          <p className="mt-1 text-xs text-[var(--tt-text-secondary)]">
+            Selected Range: <span className="font-semibold text-[var(--tt-text-primary)]">{range.startDate}</span> to{' '}
+            <span className="font-semibold text-[var(--tt-text-primary)]">{range.endDate}</span> (IST)
           </p>
         </div>
 
         {/* Date Filter Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+          <div className="inline-flex rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-1 shadow-2xs">
             {(
               [
                 { id: 'this_month', label: 'This Month' },
@@ -261,7 +261,7 @@ export const AnalyticsPage: React.FC = () => {
                 type="button"
                 onClick={() => setPreset(opt.id)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                  preset === opt.id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+                  preset === opt.id ? 'bg-indigo-600 text-white' : 'text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-main)]'
                 }`}
               >
                 {opt.label}
@@ -275,14 +275,14 @@ export const AnalyticsPage: React.FC = () => {
                 type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 bg-white"
+                className="rounded-xl border border-[var(--tt-border)] px-2.5 py-1.5 text-xs text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)]"
               />
-              <span className="text-xs text-slate-400">to</span>
+              <span className="text-xs text-[var(--tt-text-secondary)]">to</span>
               <input
                 type="date"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 bg-white"
+                className="rounded-xl border border-[var(--tt-border)] px-2.5 py-1.5 text-xs text-[var(--tt-text-primary)] bg-[var(--tt-bg-card)]"
               />
             </div>
           )}
@@ -290,14 +290,14 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {range.error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+        <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
           <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
           <span>{range.error}</span>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-300">
           <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
           <span>{error}</span>
         </div>
@@ -305,57 +305,57 @@ export const AnalyticsPage: React.FC = () => {
 
       {/* Team Overview Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Present Today</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">Present Today</p>
             <p className="mt-1 text-3xl font-bold text-emerald-600">{todayOverview.presentToday}</p>
           </div>
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
             <Users className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Absent Today</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">Absent Today</p>
             <p className="mt-1 text-3xl font-bold text-rose-600">{todayOverview.absentToday}</p>
           </div>
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600">
             <UserX className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Locked Now</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--tt-text-secondary)]">Locked Now</p>
             <p className="mt-1 text-3xl font-bold text-amber-600">{todayOverview.lockedNow}</p>
           </div>
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
             <Lock className="h-5 w-5" />
           </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 flex items-center justify-center gap-2 text-sm text-slate-400">
+        <div className="rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-12 flex items-center justify-center gap-2 text-sm text-[var(--tt-text-secondary)]">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>Loading analytics...</span>
         </div>
       ) : (
         <>
           {/* Per-Member Analytics Table */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 p-4 sm:px-6">
+          <div className="overflow-hidden rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] shadow-xs">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--tt-border)] p-4 sm:px-6">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">Per-Member Analytics</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-base font-semibold text-[var(--tt-text-primary)]">Per-Member Analytics</h3>
+                <p className="text-xs text-[var(--tt-text-secondary)]">
                   Click any member name for day-by-day detail. Highlighted rows indicate 2/{MONTHLY_ALLOWANCE_LIMIT} leaves used.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleExportCSV}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] px-3.5 py-2 text-xs font-semibold text-[var(--tt-text-primary)] hover:bg-[var(--tt-bg-main)] transition cursor-pointer shadow-2xs"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export CSV</span>
@@ -364,7 +364,7 @@ export const AnalyticsPage: React.FC = () => {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <thead className="bg-[var(--tt-bg-main)] text-[var(--tt-text-secondary)] font-semibold border-b border-[var(--tt-border)]">
                   <tr>
                     {(
                       [
@@ -383,37 +383,37 @@ export const AnalyticsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleSort(key)}
-                          className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
+                          className="inline-flex items-center gap-1 hover:text-[var(--tt-text-primary)] cursor-pointer"
                         >
                           <span>{label}</span>
-                          <ArrowUpDown className="h-3 w-3 text-slate-400" />
+                          <ArrowUpDown className="h-3 w-3 text-[var(--tt-text-secondary)]" />
                         </button>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tbody className="divide-y divide-[var(--tt-border)] text-[var(--tt-text-primary)]">
                   {sortedRows.map((row) => (
                     <tr
                       key={row.email}
-                      className={row.isAtRisk ? 'bg-rose-50/50 hover:bg-rose-50' : 'hover:bg-slate-50/50'}
+                      className={row.isAtRisk ? 'bg-rose-500/10/50 hover:bg-rose-500/10' : 'hover:bg-[var(--tt-bg-main)]/50'}
                     >
                       <td className="py-3 px-4">
                         <button
                           type="button"
                           onClick={() => setSelectedMember(row)}
-                          className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer text-left"
+                          className="font-semibold text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] hover:text-[var(--tt-accent-primary)] dark:text-[var(--tt-accent-secondary)] hover:underline cursor-pointer text-left"
                         >
                           {row.name}
                         </button>
                         {row.isAtRisk && (
-                          <span className="ml-2 inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                          <span className="ml-2 inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
                             At Risk ({row.leavesUsed}/{MONTHLY_ALLOWANCE_LIMIT})
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 font-medium text-emerald-700">{row.daysPresent}</td>
-                      <td className="py-3 px-4 font-medium text-rose-700">{row.daysAbsent}</td>
+                      <td className="py-3 px-4 font-medium text-emerald-600 dark:text-emerald-400">{row.daysPresent}</td>
+                      <td className="py-3 px-4 font-medium text-rose-600 dark:text-rose-400">{row.daysAbsent}</td>
                       <td className="py-3 px-4 font-medium">
                         {row.leavesUsed}/{MONTHLY_ALLOWANCE_LIMIT}
                       </td>
@@ -441,18 +441,18 @@ export const AnalyticsPage: React.FC = () => {
       {/* Individual Member Detail Modal */}
       {selectedMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-5">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+          <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl border border-[var(--tt-border)] bg-[var(--tt-bg-card)] p-6 shadow-xl space-y-5">
+            <div className="flex items-start justify-between border-b border-[var(--tt-border)] pb-4">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">{selectedMember.name}</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-lg font-bold text-[var(--tt-text-primary)]">{selectedMember.name}</h3>
+                <p className="text-xs text-[var(--tt-text-secondary)]">
                   {selectedMember.email} • Role: {selectedMember.role} • Range: {range.startDate} to {range.endDate}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedMember(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-1 text-[var(--tt-text-secondary)] hover:bg-[var(--tt-bg-secondary)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -460,10 +460,10 @@ export const AnalyticsPage: React.FC = () => {
 
             {/* Member Attendance & Working Hours */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-secondary)] mb-2 flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" /> Attendance & Working Hours
               </h4>
-              <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
+              <div className="max-h-44 overflow-y-auto rounded-xl border border-[var(--tt-border)] divide-y divide-[var(--tt-border)] text-xs">
                 {attendance
                   .filter(
                     (a) =>
@@ -478,9 +478,9 @@ export const AnalyticsPage: React.FC = () => {
                     );
                     return (
                       <div key={a.date} className="px-3 py-2 flex items-center justify-between">
-                        <span className="font-mono font-medium text-slate-800">{a.date}</span>
+                        <span className="font-mono font-medium text-[var(--tt-text-primary)]">{a.date}</span>
                         <span className="capitalize font-semibold">{a.status}</span>
-                        <span className="text-slate-500 flex items-center gap-1">
+                        <span className="text-[var(--tt-text-secondary)] flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {upd?.hoursWorked !== null && upd?.hoursWorked !== undefined
                             ? `${upd.hoursWorked} hrs`
@@ -494,17 +494,17 @@ export const AnalyticsPage: React.FC = () => {
 
             {/* Member Leaves */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-secondary)] mb-2">
                 Leaves in Period
               </h4>
-              <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
+              <div className="rounded-xl border border-[var(--tt-border)] divide-y divide-[var(--tt-border)] text-xs">
                 {leaves.filter(
                   (l) =>
                     l.userEmail?.toLowerCase() === selectedMember.email &&
                     l.date >= range.startDate &&
                     l.date <= range.endDate
                 ).length === 0 ? (
-                  <p className="p-3 text-slate-400">No leave applications in this period.</p>
+                  <p className="p-3 text-[var(--tt-text-secondary)]">No leave applications in this period.</p>
                 ) : (
                   leaves
                     .filter(
@@ -515,8 +515,8 @@ export const AnalyticsPage: React.FC = () => {
                     )
                     .map((l) => (
                       <div key={l.id || l.date} className="px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-mono text-slate-800">{l.date}</span>
-                        <span className="flex-1 truncate text-slate-600">{l.reason}</span>
+                        <span className="font-mono text-[var(--tt-text-primary)]">{l.date}</span>
+                        <span className="flex-1 truncate text-[var(--tt-text-secondary)]">{l.reason}</span>
                         <span className="capitalize font-semibold">{l.status}</span>
                       </div>
                     ))
@@ -526,17 +526,17 @@ export const AnalyticsPage: React.FC = () => {
 
             {/* Member Tasks */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-secondary)] mb-2 flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Tasks Created in Period
               </h4>
-              <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
+              <div className="max-h-44 overflow-y-auto rounded-xl border border-[var(--tt-border)] divide-y divide-[var(--tt-border)] text-xs">
                 {tasks.filter((t) => {
                   if (t.deleted || (t.assignedToEmail || '').toLowerCase() !== selectedMember.email)
                     return false;
                   const k = toISTDateKey(t.createdAt);
                   return Boolean(k && k >= range.startDate && k <= range.endDate);
                 }).length === 0 ? (
-                  <p className="p-3 text-slate-400">No tasks created in this period.</p>
+                  <p className="p-3 text-[var(--tt-text-secondary)]">No tasks created in this period.</p>
                 ) : (
                   tasks
                     .filter((t) => {
@@ -547,9 +547,9 @@ export const AnalyticsPage: React.FC = () => {
                     })
                     .map((t) => (
                       <div key={t.id} className="px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-medium text-slate-800 truncate flex-1">{t.title}</span>
-                        <span className="capitalize text-slate-600">{t.status}</span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="font-medium text-[var(--tt-text-primary)] truncate flex-1">{t.title}</span>
+                        <span className="capitalize text-[var(--tt-text-secondary)]">{t.status}</span>
+                        <span className="text-[11px] text-[var(--tt-text-secondary)]">
                           {t.completedAt ? `Done: ${formatDateTime(t.completedAt)}` : ''}
                         </span>
                       </div>

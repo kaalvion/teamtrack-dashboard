@@ -1,0 +1,382 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isTeamMemberEmail(emailLower) {
+      return emailLower == 'daksh121930@gmail.com' ||
+        emailLower == 'swayamthakur369@gmail.com' ||
+        emailLower == 'bhagatharshal49@gmail.com' ||
+        emailLower == 'atharvbhagat1400@gmail.com' ||
+        emailLower == 'kaalvion@gmail.com';
+    }
+
+    // Allowed team email check (fallback during first login)
+    function isAllowedEmail() {
+      return isAuthenticated() && request.auth.token.email != null && isTeamMemberEmail(getUserEmail());
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasActiveUserDoc() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        getUserData().status == 'active';
+    }
+
+    // Sole Admin check: strictly restricted to kaalvion@gmail.com
+    // Never trust stale /users/{uid}.role == 'admin' from historical accounts.
+    function isAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email != null &&
+        getUserEmail() == 'kaalvion@gmail.com';
+    }
+
+    function isAuthorizedTeam() {
+      return hasActiveUserDoc() || isAllowedEmail();
+    }
+
+    // Phase 4: Check that a non-admin member does not have an active 7-day lock
+    function isNotLocked() {
+      return isAdmin() ||
+        !exists(/databases/$(database)/documents/accountLocks/$(getUserEmail())) ||
+        get(/databases/$(database)/documents/accountLocks/$(getUserEmail())).data.isLocked != true ||
+        get(/databases/$(database)/documents/accountLocks/$(getUserEmail())).data.lockExpiresAt <= request.time;
+    }
+
+    // Task schema validation helper
+    function isValidTaskData(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.status in ['pending', 'in-progress', 'completed'] &&
+             (data.priority == null || data.priority in ['low', 'medium', 'high']);
+    }
+
+    // -------------------------------------------------------------------------
+    // Users Collection
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+
+      allow create: if isAuthenticated() && request.auth.uid == userId && (
+        isAllowedEmail() &&
+        request.resource.data.email.lower() == getUserEmail() &&
+        request.resource.data.role in ['admin', 'member'] &&
+        (request.resource.data.role != 'admin' || getUserEmail() == 'kaalvion@gmail.com')
+      );
+
+      allow update: if isAuthenticated() && (
+        (request.auth.uid == userId &&
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.status == resource.data.status
+        ) ||
+        isAdmin()
+      );
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Tasks Collection (Phase 2: Email-Based Ownership & Role Rules)
+    // -------------------------------------------------------------------------
+    match /tasks/{taskId} {
+      // READ: Admin can read all tasks.
+      // Member can read only if not locked and assignedToEmail matches their verified token email.
+      allow read: if isAuthorizedTeam() && isNotLocked() && (
+        isAdmin() ||
+        (resource.data.assignedToEmail != null && resource.data.assignedToEmail.lower() == getUserEmail())
+      );
+
+      // CREATE: Admin can create for anyone.
+      // Member can create ONLY if not locked and ONLY for themselves.
+      allow create: if isAuthorizedTeam() && isNotLocked() && isValidTaskData(request.resource.data) && (
+        isAdmin() ||
+        (
+          request.resource.data.assignedToEmail != null &&
+          request.resource.data.assignedToEmail.lower() == getUserEmail() &&
+          request.resource.data.createdByEmail != null &&
+          request.resource.data.createdByEmail.lower() == getUserEmail()
+        )
+      );
+
+      // UPDATE (Status change, task edit, soft-delete, restore):
+      // 1. Normal updates:
+      allow update: if isAuthorizedTeam() && isNotLocked() && isValidTaskData(request.resource.data) && (
+        isAdmin() ||
+        (
+          resource.data.assignedToEmail != null &&
+          resource.data.assignedToEmail.lower() == getUserEmail() &&
+          request.resource.data.assignedToEmail == resource.data.assignedToEmail &&
+          request.resource.data.createdByEmail == resource.data.createdByEmail &&
+          request.resource.data.createdAt == resource.data.createdAt
+        )
+      );
+
+      // 2. TEMPORARY: remove after Phase 2 migration is done
+      allow update: if isAuthorizedTeam() && isAdmin()
+        && !('assignedToEmail' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['assignedTo', 'assignedToEmail', 'createdByEmail']);
+
+      // DELETE: Physical delete is denied for everyone. Only soft-delete is allowed.
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 3: Daily Updates Collection
+    // -------------------------------------------------------------------------
+    match /dailyUpdates/{updateId} {
+      // Read allowed for unlocked owner or admin
+      allow read: if isAuthorizedTeam() && isNotLocked() && (
+        isAdmin() ||
+        (resource.data.userEmail != null && resource.data.userEmail.lower() == getUserEmail())
+      );
+
+      // NO client writes: writes must be performed via Cloud Function saveDailyUpdate
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 3: Attendance Collection
+    // -------------------------------------------------------------------------
+    match /attendance/{attendanceId} {
+      // Read allowed for unlocked member owner or admin
+      allow read: if isAuthorizedTeam() && isNotLocked() && (
+        isAdmin() ||
+        (resource.data.userEmail != null && resource.data.userEmail.lower() == getUserEmail())
+      );
+
+      // Admin can manually override attendance directly on Spark plan (linked atomically to a newly created auditLogs doc)
+      allow create, update: if isAuthorizedTeam() && isAdmin() &&
+        request.resource.data.userEmail is string &&
+        isTeamMemberEmail(request.resource.data.userEmail.lower()) &&
+        request.resource.data.userName is string &&
+        request.resource.data.userName.size() > 0 &&
+        request.resource.data.date is string &&
+        request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        attendanceId == request.resource.data.userEmail.lower() + '_' + request.resource.data.date &&
+        request.resource.data.status in ['present', 'absent', 'leave'] &&
+        request.resource.data.source == 'admin' &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.lastAuditId is string &&
+        !exists(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)) &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.action == 'ADMIN_SET_ATTENDANCE' &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.attendanceId == attendanceId &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.targetEmail.lower() == request.resource.data.userEmail.lower() &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.date == request.resource.data.date &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.adminEmail == getUserEmail() &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.newValue.status == request.resource.data.status &&
+        getAfter(/databases/$(database)/documents/auditLogs/$(request.resource.data.lastAuditId)).data.newValue.source == 'admin';
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 3: Company Holidays Collection
+    // -------------------------------------------------------------------------
+    match /companyHolidays/{date} {
+      // Read allowed for unlocked authorized team members
+      allow read: if isAuthorizedTeam() && isNotLocked();
+
+      // Write allowed for Admin only with basic validation
+      allow create, update: if isAuthorizedTeam() && isAdmin() &&
+        request.resource.data.date is string &&
+        request.resource.data.date.size() == 10 &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 100;
+
+      allow delete: if isAuthorizedTeam() && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 3: Audit Logs Collection
+    // -------------------------------------------------------------------------
+    match /auditLogs/{logId} {
+      // Read allowed for Admin only
+      allow read: if isAuthorizedTeam() && isAdmin();
+
+      // Admin can create immutable audit logs linked atomically to an attendance override
+      allow create: if isAuthorizedTeam() && isAdmin() &&
+        request.resource.data.keys().hasOnly([
+          'action', 'adminEmail', 'targetEmail', 'date',
+          'attendanceId', 'oldValue', 'newValue', 'timestamp'
+        ]) &&
+        request.resource.data.action == 'ADMIN_SET_ATTENDANCE' &&
+        request.resource.data.adminEmail == getUserEmail() &&
+        request.resource.data.targetEmail is string &&
+        isTeamMemberEmail(request.resource.data.targetEmail.lower()) &&
+        request.resource.data.date is string &&
+        request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        request.resource.data.attendanceId == request.resource.data.targetEmail.lower() + '_' + request.resource.data.date &&
+        request.resource.data.oldValue is map &&
+        request.resource.data.oldValue.keys().hasOnly(['status', 'source']) &&
+        request.resource.data.newValue is map &&
+        request.resource.data.newValue.keys().hasOnly(['status', 'source']) &&
+        request.resource.data.timestamp == request.time &&
+        (
+          (exists(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)) &&
+            request.resource.data.oldValue.status == get(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.status &&
+            request.resource.data.oldValue.source == get(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.source
+          ) ||
+          (!exists(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)) &&
+            request.resource.data.oldValue.status == null &&
+            request.resource.data.oldValue.source == null
+          )
+        ) &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.userEmail.lower() == request.resource.data.targetEmail.lower() &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.date == request.resource.data.date &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.status == request.resource.data.newValue.status &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.source == request.resource.data.newValue.source &&
+        getAfter(/databases/$(database)/documents/attendance/$(request.resource.data.attendanceId)).data.lastAuditId == logId;
+
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 4: Leaves Collection
+    // -------------------------------------------------------------------------
+    match /leaves/{leaveId} {
+      // Read allowed for unlocked owner or admin
+      allow read: if isAuthorizedTeam() && (
+        isAdmin() ||
+        (isNotLocked() && resource.data.userEmail != null && resource.data.userEmail.lower() == getUserEmail())
+      );
+
+      // NO direct client writes: all leave creation, cancellation, and admin approval
+      // must go through trusted Cloud Functions (applyLeave, cancelLeave, adminReviewLeave)
+      // to enforce IST future-date, Sunday, holiday, duplicate, and lock checks.
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 4: Account Locks Collection
+    // -------------------------------------------------------------------------
+    match /accountLocks/{email} {
+      // Members can read their own lock status (needed for LockedAccountScreen); Admin can read all
+      allow read: if isAuthorizedTeam() && (
+        isAdmin() ||
+        email.lower() == getUserEmail()
+      );
+
+      // NO client writes: only Cloud Functions (Admin SDK) can lock or unlock accounts
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 5: Calendar Events Collection
+    // -------------------------------------------------------------------------
+    function isValidCalendarEventFields(data) {
+      return data.keys().hasOnly([
+          'title', 'description', 'date', 'startTime', 'endTime',
+          'category', 'createdByEmail', 'createdByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 120 &&
+        data.description is string &&
+        data.description.size() <= 1000 &&
+        data.date is string &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.startTime is string &&
+        data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') &&
+        data.endTime is string &&
+        data.endTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') &&
+        data.endTime > data.startTime &&
+        data.category in ['meeting', 'deadline', 'milestone', 'reminder', 'other'] &&
+        data.createdByEmail is string &&
+        isTeamMemberEmail(data.createdByEmail.lower()) &&
+        data.createdByName is string &&
+        data.createdByName.size() > 0;
+    }
+
+    match /calendarEvents/{eventId} {
+      // Unlocked team members and admin can read team calendar events
+      allow read: if isAuthorizedTeam() && isNotLocked();
+
+      // Only Admin can create, update, or delete calendar events
+      allow create: if isAuthorizedTeam() && isAdmin() &&
+        isValidCalendarEventFields(request.resource.data) &&
+        request.resource.data.createdByEmail == getUserEmail() &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAuthorizedTeam() && isAdmin() &&
+        isValidCalendarEventFields(request.resource.data) &&
+        request.resource.data.createdByEmail == resource.data.createdByEmail &&
+        request.resource.data.createdByName == resource.data.createdByName &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'description', 'date', 'startTime', 'endTime', 'category', 'updatedAt'
+        ]);
+
+      allow delete: if isAuthorizedTeam() && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 5: Notifications Collection
+    // -------------------------------------------------------------------------
+    function isValidNotificationBase(data) {
+      return data.keys().hasOnly([
+          'userEmail', 'title', 'message', 'type',
+          'relatedEventId', 'relatedDate', 'read', 'createdAt'
+        ]) &&
+        data.userEmail is string &&
+        data.read == false &&
+        data.createdAt == request.time &&
+        data.relatedEventId is string &&
+        data.relatedEventId.size() > 0 &&
+        exists(/databases/$(database)/documents/calendarEvents/$(data.relatedEventId));
+    }
+
+    match /notifications/{notificationId} {
+      // Members can read only their own notifications (when not locked); Admin can read all
+      allow read: if isAuthorizedTeam() && (
+        isAdmin() ||
+        (isNotLocked() && resource.data.userEmail != null && resource.data.userEmail.lower() == getUserEmail())
+      );
+
+      // Admin can create event_created notifications for authorized team members;
+      // Unlocked members can create their own deterministic event_reminder notifications
+      allow create: if isAuthorizedTeam() && isNotLocked() &&
+        isValidNotificationBase(request.resource.data) &&
+        (
+          (
+            isAdmin() &&
+            isTeamMemberEmail(request.resource.data.userEmail.lower()) &&
+            request.resource.data.type == 'event_created' &&
+            request.resource.data.relatedDate == get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.date &&
+            request.resource.data.title == 'New Event: ' + get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.title &&
+            request.resource.data.message == get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.date + ' (' + get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.startTime + ' - ' + get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.endTime + ')'
+          ) ||
+          (
+            request.resource.data.userEmail.lower() == getUserEmail() &&
+            request.resource.data.type == 'event_reminder' &&
+            notificationId == getUserEmail() + '_reminder_' + request.resource.data.relatedEventId &&
+            request.resource.data.relatedDate == get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.date &&
+            request.resource.data.title == 'Tomorrow: ' + get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.title &&
+            request.resource.data.message == 'Scheduled for ' + get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.date + ' (' + get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.startTime + ' - ' + get(/databases/$(database)/documents/calendarEvents/$(request.resource.data.relatedEventId)).data.endTime + ' IST)'
+          )
+        );
+
+      // Members can ONLY mark their own notifications as read
+      allow update: if isAuthorizedTeam() && isNotLocked() &&
+        resource.data.userEmail != null &&
+        resource.data.userEmail.lower() == getUserEmail() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+        request.resource.data.read is bool;
+
+      allow delete: if isAuthorizedTeam() && isAdmin();
+    }
+  }
+}
